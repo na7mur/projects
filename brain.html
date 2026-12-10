@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects brain</title>
+<meta name="claude:search" content="An interactive map of a folder of software projects drawn as a living brain. Each project is a glowing neuron placed in a lobe by theme, sized by how many files it holds and coloured by how recently it changed, with signals travelling along the links between projects. Zoom in with the wheel, a pinch or the plus button, drag neurons around, hover or tap one to read what it is, and browse the lobes listed below. A second brain, project constellation or knowledge graph view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a piece for showing work: calm, precise, a little alive
+   IDEA a brain scan: grey tissue with activity lit up like an fMRI heat map
+   PICTURE the brain itself, full width: projects as neurons in lobes, signals running along the links, zoomable
+   COLOUR charcoal ground, warm grey tissue, heat from ember to gold for how recently a project changed
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: title left and figures right, brain full width beneath, lobes as columns below; phone: same order stacked */
+:root{color-scheme:dark;--bg:#0f0e11;--ink:#efe9e1;--mute:#a39a92;--line:#2c2730;--warm:#ff6a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;padding-top:clamp(20px,3vw,40px)}
+h1{font:600 clamp(30px,4.2vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0;max-width:17ch}
+.lede{color:var(--mute);margin:10px 0 0;max-width:60ch}
+.figs{display:flex;flex-wrap:wrap;gap:4px 28px}
+.figs b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.figs span{color:var(--mute);font-size:13px;white-space:nowrap}
+.stage{position:relative;height:clamp(440px,76vh,800px);margin-top:4px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas.dragging{cursor:grabbing}
+.legend{position:absolute;left:max(4vw,16px);top:12px;font-size:13px;color:var(--mute);pointer-events:none;background:rgba(15,14,17,.88);border-radius:8px;padding:6px 10px 6px 0}
+.ramp{width:170px;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffcf3f,#ff6a2b,#b8401c,#4a434d);margin:6px 0 2px}
+.ramp+div{display:flex;justify-content:space-between;width:170px}
+.zoom{position:absolute;right:max(4vw,16px);top:12px;display:flex;gap:6px;align-items:center}
+.zoom span{color:var(--mute);font-size:13px;margin-right:6px}
+.zoom button{min-width:44px;height:44px;padding:0 12px;border-radius:8px;border:1px solid #3a333e;background:rgba(22,20,25,.9);color:var(--ink);font:500 16px Inter,sans-serif;cursor:pointer}
+.zoom button:hover{border-color:#6a5e6e}
+.zoom button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.card{position:absolute;right:max(4vw,16px);bottom:16px;width:min(340px,calc(100% - 32px));background:rgba(22,20,25,.94);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;display:none}
+.card.on{display:block}
+.card.west{right:auto;left:max(4vw,16px)}
+.card h2{font:600 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0}
+.card .reg{color:var(--warm);font-size:13px}
+.card p{margin:8px 0}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;color:var(--mute)}
+.card dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.lobes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 36px;padding-top:28px;padding-bottom:40px;border-top:1px solid var(--line)}
+.lobes h3{font:600 18px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
+.lobes h3 small{color:var(--mute);font:400 13px Inter,sans-serif;margin-left:6px}
+.lobes ul{list-style:none;margin:0;padding:0}
+.lobes li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.lobes li:hover,.lobes li.on{color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;align-self:center}
+.lobes .w{display:block;color:var(--mute);font-size:13px}
+.lobes .d{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+footer{color:var(--mute);font-size:13px;padding-bottom:32px}
+@media(max-width:700px){.stage{height:clamp(380px,120vw,560px)}.card{left:16px;right:16px;width:auto}.zoom span{display:none}.legend{top:66px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div><h1 id="title">Every project, wired like a brain</h1>
+ <p class="lede">Each neuron is a project. Its size is how much is in it; its heat is how recently it changed. Signals run along the links between projects that feed each other. Zoom in to see more, drag a neuron anywhere, or hover or tap one to read about it.</p></div>
+ <div class="figs" id="figs"></div>
+</header>
+<div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Projects drawn as neurons inside a brain"></canvas>
+ <div class="legend">Last change<div class="ramp"></div><div><span>today</span><span>a month+</span></div></div>
+ <div class="zoom"><span>Scroll or pinch to zoom</span><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button></div>
+ <div class="card" id="card" aria-live="polite"></div>
+</div>
+<section class="band lobes" id="lobes"></section>
+<footer class="band" id="foot"></footer>
+<script id="data" type="application/json">{"generated": "2026-12-10 16:12", "projects": 24, "files": 24748, "nodes": [{"id": "n0", "label": "All projects", "kind": "root", "region": "core"}, {"id": "n1", "label": "AI crash handler", "kind": "project", "region": "Crash hunting", "files": 119, "bytes": 685376, "created": "2026-11-14", "last": "2026-11-14", "desc": "Finds why games and apps crash", "recent": 0, "git": true}, {"id": "n2", "label": "Antivirus lab", "kind": "project", "region": "Realm", "files": 113, "bytes": 38585913, "created": "2026-11-26", "last": "2026-11-26", "desc": "Antivirus false-alarm tests for Realm", "recent": 0, "git": true}, {"id": "n3", "label": "Workspace brain", "kind": "project", "region": "AI tooling", "files": 6, "bytes": 86384, "created": "2026-12-10", "last": "2026-12-10", "desc": "This map: a self-refreshing index of every project", "recent": 6, "git": false}, {"id": "n4", "label": "Free-tier orchestrator", "kind": "project", "region": "AI tooling", "files": 21, "bytes": 545041, "created": "2026-11-28", "last": "2026-12-10", "desc": "Hands cheap jobs to free AI models to save credits", "recent": 21, "git": true}, {"id": "n5", "label": "Realm", "kind": "project", "region": "Realm", "files": 23442, "bytes": 14321069450, "created": "2026-11-11", "last": "2026-12-09", "desc": "Realm: a Windows media downloader and editor helper, with its website", "recent": 1, "git": true}, {"id": "n6", "label": "RealmGuard + RealmProbe", "kind": "project", "region": "Games", "files": 40, "bytes": 253878, "created": "2026-12-08", "last": "2026-12-09", "desc": "Performance mods for Minecraft 26.3", "recent": 40, "git": true}, {"id": "n7", "label": "PC Cleaner", "kind": "project", "region": "Realm", "files": 36, "bytes": 825826, "created": "2026-11-16", "last": "2026-12-09", "desc": "A safe process, startup and services cleaner", "recent": 5, "git": true}, {"id": "n8", "label": "Realm plans", "kind": "project", "region": "Realm", "files": 190, "bytes": 8878317, "created": "2026-11-28", "last": "2026-12-08", "desc": "Plans and design notes for the next Realm", "recent": 190, "git": true}, {"id": "n9", "label": "Small tools", "kind": "group", "region": "Everyday tools"}, {"id": "n10", "label": "Background apps cleanup", "kind": "project", "region": "Everyday tools", "files": 8, "bytes": 15365, "created": "2026-12-09", "last": "2026-12-09", "desc": "Turns off background apps, with undo", "recent": 8, "git": false}, {"id": "n11", "label": "Desktop Organizer", "kind": "project", "region": "Everyday tools", "files": 4, "bytes": 26718, "created": "2026-11-28", "last": "2026-11-28", "desc": "Arranges desktop icons, with undo", "recent": 4, "git": false}, {"id": "n12", "label": "Discord chat exporter", "kind": "project", "region": "Everyday tools", "files": 3, "bytes": 57459, "created": "2026-11-22", "last": "2026-11-22", "desc": "Exports Discord chats", "recent": 0, "git": false}, {"id": "n13", "label": "Taskbar backup", "kind": "project", "region": "Everyday tools", "files": 1, "bytes": 594, "created": "2026-11-26", "last": "2026-11-26", "desc": "Backs up taskbar settings", "recent": 0, "git": false}, {"id": "n14", "label": "Vulkan overlay switch-off", "kind": "project", "region": "Everyday tools", "files": 4, "bytes": 4205, "created": "2026-12-03", "last": "2026-12-03", "desc": "Turns off Vulkan overlay layers", "recent": 4, "git": false}, {"id": "n15", "label": "School", "kind": "group", "region": "School"}, {"id": "n16", "label": "Microcontroller practice", "kind": "project", "region": "School", "files": 24, "bytes": 1800829, "created": "2026-09-27", "last": "2026-11-15", "desc": "Pico and Arduino practice programs", "recent": 0, "git": false}, {"id": "n17", "label": "Pico labs", "kind": "project", "region": "School", "files": 101, "bytes": 219331, "created": "2026-09-20", "last": "2026-12-05", "desc": "Raspberry Pi Pico C labs", "recent": 28, "git": false}, {"id": "n18", "label": "Study guides", "kind": "project", "region": "School", "files": 8, "bytes": 2186828, "created": "2026-11-18", "last": "2026-11-21", "desc": "Physics and language study guides", "recent": 0, "git": false}, {"id": "n19", "label": "Cairn", "kind": "project", "region": "Realm", "files": 35, "bytes": 153251, "created": "2026-11-13", "last": "2026-11-14", "desc": "Cairn: a Chrome extension for notes and saving videos", "recent": 0, "git": false}, {"id": "n20", "label": "OpenCode workspace", "kind": "project", "region": "AI tooling", "files": 3, "bytes": 57104, "created": "2026-11-13", "last": "2026-11-15", "desc": "Where the OpenCode agents work", "recent": 0, "git": true}, {"id": "n21", "label": "Chrome Crash Log", "kind": "project", "region": "Crash hunting", "files": 19, "bytes": 57079, "created": "2026-11-14", "last": "2026-11-14", "desc": "Chrome crash-log notes", "recent": 0, "git": false}, {"id": "n22", "label": "Dusk", "kind": "project", "region": "Everyday tools", "files": 13, "bytes": 35940, "created": "2026-11-13", "last": "2026-11-13", "desc": "Dusk: per-site dark mode for Chrome", "recent": 0, "git": false}, {"id": "n23", "label": "Experiments", "kind": "group", "region": "AI tooling"}, {"id": "n24", "label": "Antigravity Rust tests", "kind": "project", "region": "AI tooling", "files": 18, "bytes": 109007, "created": "2026-12-05", "last": "2026-12-05", "desc": "Rust experiments made with Antigravity", "recent": 18, "git": false}, {"id": "n25", "label": "Codex crash-log test", "kind": "project", "region": "Crash hunting", "files": 510, "bytes": 14215025, "created": "2026-11-14", "last": "2026-11-14", "desc": "The experiment that led to the crash handler", "recent": 0, "git": false}, {"id": "n26", "label": "Early MediaDock", "kind": "group", "region": "Realm"}, {"id": "n27", "label": "First MediaDock", "kind": "project", "region": "Realm", "files": 6, "bytes": 145943, "created": "2026-11-08", "last": "2026-11-08", "desc": "The first MediaDock", "recent": 0, "git": false}, {"id": "n28", "label": "Gemini MediaDock", "kind": "project", "region": "Realm", "files": 24, "bytes": 132993, "created": "2026-11-08", "last": "2026-11-08", "desc": "A MediaDock version made with Gemini", "recent": 0, "git": false}], "links": [{"source": "n0", "target": "n1", "kind": "contains"}, {"source": "n0", "target": "n2", "kind": "contains"}, {"source": "n0", "target": "n3", "kind": "contains"}, {"source": "n0", "target": "n4", "kind": "contains"}, {"source": "n0", "target": "n5", "kind": "contains"}, {"source": "n0", "target": "n6", "kind": "contains"}, {"source": "n0", "target": "n7", "kind": "contains"}, {"source": "n0", "target": "n8", "kind": "contains"}, {"source": "n9", "target": "n10", "kind": "contains"}, {"source": "n9", "target": "n11", "kind": "contains"}, {"source": "n9", "target": "n12", "kind": "contains"}, {"source": "n9", "target": "n13", "kind": "contains"}, {"source": "n9", "target": "n14", "kind": "contains"}, {"source": "n15", "target": "n16", "kind": "contains"}, {"source": "n15", "target": "n17", "kind": "contains"}, {"source": "n15", "target": "n18", "kind": "contains"}, {"source": "n20", "target": "n19", "kind": "contains"}, {"source": "n0", "target": "n20", "kind": "contains"}, {"source": "n20", "target": "n21", "kind": "contains"}, {"source": "n20", "target": "n22", "kind": "contains"}, {"source": "n23", "target": "n24", "kind": "contains"}, {"source": "n23", "target": "n25", "kind": "contains"}, {"source": "n26", "target": "n27", "kind": "contains"}, {"source": "n26", "target": "n28", "kind": "contains"}, {"source": "n0", "target": "n26", "kind": "contains"}, {"source": "n0", "target": "n15", "kind": "contains"}, {"source": "n0", "target": "n9", "kind": "contains"}, {"source": "n0", "target": "n23", "kind": "contains"}, {"source": "n5", "target": "n8", "kind": "related", "label": "plans"}, {"source": "n5", "target": "n2", "kind": "related", "label": "antivirus tests"}, {"source": "n5", "target": "n27", "kind": "related", "label": "grew from"}, {"source": "n5", "target": "n28", "kind": "related", "label": "grew from"}, {"source": "n5", "target": "n19", "kind": "related", "label": "Cairn"}, {"source": "n5", "target": "n7", "kind": "related", "label": "hosted on the site"}, {"source": "n25", "target": "n1", "kind": "related", "label": "led to"}, {"source": "n21", "target": "n1", "kind": "related", "label": "notes"}, {"source": "n4", "target": "n3", "kind": "related", "label": "saves credits"}, {"source": "n6", "target": "n5", "kind": "related", "label": "Realm name"}]}</script>
+<script>
+{
+const G = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), card = $('card');
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const today = parseDay(G.generated) || new Date();
+const ageDays = s => { const d = parseDay(s); return d ? Math.max(0, (today - d) / 864e5) : 999; };
+const human = b => { if (!b) return '-'; const u = ['B','KB','MB','GB','TB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toFixed(1) : b) + ' ' + u[i]; };
+const RAMP = [[0,[74,67,77]],[.25,[184,64,28]],[.6,[255,106,43]],[1,[255,207,63]]];
+const heatRGB = h => { for (let i = 1; i < RAMP.length; i++) if (h <= RAMP[i][0]) { const [a, ca] = RAMP[i-1], [b, cb] = RAMP[i], t = (h - a) / (b - a); return ca.map((v, k) => Math.round(v + (cb[k] - v) * t)); } return RAMP[3][1]; };
+const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+// Lobes, in units of the cerebrum's half-width A (x) and half-height B (y); the brain faces left.
+const LOBES = {'Realm':[-.52,-.08], 'Everyday tools':[-.02,-.6], 'AI tooling':[-.12,.46], 'Crash hunting':[.52,-.42],
+  'School':[.76,.12], 'Games':[.56,.76], 'core':[.18,.08], 'other':[.1,0]};
+const nodes = G.nodes.map(n => ({...n, x: 0, y: 0, vx: 0, vy: 0, ph: rnd() * 6.3,
+  ox: (rnd() - .5) * .3, oy: (rnd() - .5) * .22, h: n.kind === 'project' || n.kind === 'folder' ? Math.exp(-ageDays(n.last) / 9) : 0}));
+const byId = new Map(nodes.map(n => [n.id, n]));
+const links = G.links.map(l => ({...l, s: byId.get(l.source), t: byId.get(l.target)})).filter(l => l.s && l.t);
+nodes.forEach(n => n.r = n.kind === 'root' ? 10 : n.kind === 'group' ? 5 : n.kind === 'folder' ? 2 + Math.min(3, Math.sqrt(n.files || 1) * .2)
+  : Math.min(24, 3.5 + Math.sqrt(n.files || 1) * .75));
+// Folders orbit their project at fixed angles, just outside its edge, so they never fight it for space.
+const kids = new Map();
+links.forEach(l => { if (l.kind === 'contains' && l.t.kind === 'folder') { l.t.parent = l.s; if (!kids.has(l.s)) kids.set(l.s, []); kids.get(l.s).push(l.t); } });
+kids.forEach((list, p) => list.forEach((f, i) => { f.fa = -Math.PI / 2 + (i + .5) * 2 * Math.PI / list.length; f.fd = p.r + f.r + 10; }));
+const projects = nodes.filter(n => n.kind === 'project');
+const crowd = {}; projects.forEach(n => crowd[n.region] = (crowd[n.region] || 0) + 1);   // busy lobes spread wider
+projects.forEach(n => { const s = .7 + .1 * Math.sqrt(crowd[n.region]); n.ox *= s; n.oy *= s; });
+
+let W = 0, H = 0, A = 0, B = 0, cx = 0, cy = 0, dpr = 1, drag = null, hover = null, sel = null, placed = false;
+const cam = {s: 1, x: 0, y: 0, ts: 1, tx: 0, ty: 0};                            // current view, eased toward its target
+const toWorld = (sx, sy) => [(sx - cam.x) / cam.s, (sy - cam.y) / cam.s];
+const target = n => {
+  if (n.parent) return [n.parent.x + Math.cos(n.fa) * n.fd, n.parent.y + Math.sin(n.fa) * n.fd];
+  const a = LOBES[n.region] || LOBES.other;
+  return [cx + (a[0] + (n.kind === 'project' ? n.ox : 0)) * A, cy + a[1] * B + (n.kind === 'project' ? n.oy : 0) * A];
+};
+
+function cerebrum(c) {
+  c.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const t = i / 160 * Math.PI * 2, co = Math.cos(t), si = Math.sin(t);
+    const rx = A * (1 + .05 * Math.sin(2 * t) + .03 * Math.cos(3 * t));
+    let ry = B * (si > 0 ? .84 : 1) * (1 + .04 * Math.cos(2 * t));
+    if (si > 0) ry *= 1 + .14 * Math.exp(-((co + .25) ** 2) / .08);          // temporal lobe
+    i ? c.lineTo(cx + rx * co, cy + ry * si) : c.moveTo(cx + rx * co, cy + ry * si);
+  }
+  c.closePath();
+}
+function drawBrain(c) {                                                       // vector, so it stays sharp when zoomed
+  c.fillStyle = '#221e25';                                                    // brainstem
+  c.beginPath(); c.moveTo(cx + .16 * A, cy + .55 * B);
+  c.bezierCurveTo(cx + .2 * A, cy + 1.05 * B, cx + .22 * A, cy + 1.2 * B, cx + .2 * A, cy + 1.6 * B);
+  c.lineTo(cx + .36 * A, cy + 1.6 * B);
+  c.bezierCurveTo(cx + .36 * A, cy + 1.15 * B, cx + .38 * A, cy + .9 * B, cx + .42 * A, cy + .6 * B); c.fill();
+  c.save(); c.beginPath(); c.ellipse(cx + .56 * A, cy + .74 * B, .34 * A, .24 * B, -.1, 0, 7); // cerebellum
+  c.fillStyle = '#2a252e'; c.fill(); c.clip(); c.strokeStyle = '#3d3542'; c.lineWidth = 1.4;
+  for (let k = -6; k <= 6; k++) { c.beginPath(); c.ellipse(cx + .56 * A, cy + .74 * B + k * B * .045, .36 * A, .05 * B, -.1, Math.PI * .05, Math.PI * .95); c.stroke(); }
+  c.restore();
+  c.save(); cerebrum(c);
+  const g = c.createRadialGradient(cx - .2 * A, cy - .3 * B, A * .1, cx, cy, A * 1.1);
+  g.addColorStop(0, '#3b3440'); g.addColorStop(1, '#27222b'); c.fillStyle = g; c.fill(); c.clip();
+  c.strokeStyle = 'rgba(92,80,98,.8)'; c.lineWidth = 1.7; c.lineCap = 'round';  // gyri: seeded wandering folds, same every frame
+  let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let k = 0; k < 34; k++) {
+    let x = cx + (r() * 2 - 1) * A * .95, y = cy + (r() * 2 - 1) * B * .9, a = r() * 6.3;
+    c.beginPath(); c.moveTo(x, y);
+    for (let j = 0; j < 9; j++) { a += (r() - .5) * 2.2; const nx = x + Math.cos(a) * A * .09, ny = y + Math.sin(a) * A * .09;
+      c.quadraticCurveTo(x + Math.cos(a + 1) * A * .05, y + Math.sin(a + 1) * A * .05, nx, ny); x = nx; y = ny; }
+    c.stroke();
+  }
+  c.strokeStyle = '#141216'; c.lineWidth = 3.2;                               // the two great fissures
+  c.beginPath(); c.moveTo(cx + .05 * A, cy - 1.02 * B); c.bezierCurveTo(cx - .02 * A, cy - .5 * B, cx - .16 * A, cy - .2 * B, cx - .16 * A, cy + .22 * B); c.stroke();
+  c.beginPath(); c.moveTo(cx - .58 * A, cy + .3 * B); c.bezierCurveTo(cx - .3 * A, cy + .18 * B, cx + .05 * A, cy + .12 * B, cx + .38 * A, cy - .08 * B); c.stroke();
+  c.restore();
+  cerebrum(c); c.strokeStyle = '#5d5262'; c.lineWidth = 1.5; c.stroke();
+}
+function layout() {
+  const box = stage.getBoundingClientRect(); W = box.width; H = box.height; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  A = Math.min(W * .44, H * .6); B = A * .66; cx = W / 2 - A * .05; cy = H * .45;
+  kids.forEach((list, p) => list.forEach(f => f.fd = p.r + f.r + 10));
+  if (!placed) { nodes.filter(n => !n.parent).concat(nodes.filter(n => n.parent)).forEach(n => { [n.x, n.y] = target(n); }); placed = true; }
+  fitCam(cam.ts, cam.tx, cam.ty);
+}
+
+function step(t) {
+  for (const n of nodes) {
+    if (n === drag) continue;
+    let [tx, ty] = target(n);
+    if (motion && !n.parent) { tx += Math.sin(t * .35 + n.ph) * 1.5; ty += Math.cos(t * .3 + n.ph) * 1.5; }   // a slow breath, not a jitter
+    const k = n.parent ? .14 : .02; n.vx += (tx - n.x) * k; n.vy += (ty - n.y) * k;
+  }
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const p = nodes[i], q = nodes[j];
+    if (p.parent === q || q.parent === p || p.parent && p.parent === q.parent) continue;   // a project and its own folders never push
+    let dx = q.x - p.x, dy = q.y - p.y; const d2 = dx * dx + dy * dy;
+    const m = p.r + q.r + (p.parent || q.parent ? 3 : 18);
+    if (d2 < m * m && d2 > .01) { const d = Math.sqrt(d2), f = (m - d) / d * .2; dx *= f; dy *= f;
+      if (p !== drag && !p.parent) { p.vx -= dx; p.vy -= dy; } if (q !== drag && !q.parent) { q.vx += dx; q.vy += dy; } }
+  }
+  for (const n of nodes) if (n !== drag) { n.vx *= .75; n.vy *= .75; n.x += n.vx; n.y += n.vy; }
+  cam.s += (cam.ts - cam.s) * .25; cam.x += (cam.tx - cam.x) * .25; cam.y += (cam.ty - cam.y) * .25;
+}
+
+const bend = l => { const mx = (l.s.x + l.t.x) / 2, my = (l.s.y + l.t.y) / 2, k = l.kind === 'related' ? .22 : .12;
+  return [mx - (l.t.y - l.s.y) * k, my + (l.t.x - l.s.x) * k]; };
+const along = (l, u) => { const [qx, qy] = bend(l), v = 1 - u; return [v * v * l.s.x + 2 * v * u * qx + u * u * l.t.x, v * v * l.s.y + 2 * v * u * qy + u * u * l.t.y]; };
+const pulses = [];
+function spawn() {
+  if (!motion) return;
+  for (const l of links) {
+    if (l.t.parent) continue;
+    const h = Math.max(l.s.h, l.t.h);
+    if (Math.random() < (l.kind === 'related' ? .004 + h * .02 : .0015 + h * .025))
+      pulses.push({l, u: 0, v: .005 + Math.random() * .008, c: heatRGB(Math.max(h, .4))});
+  }
+}
+
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * cam.x, dpr * cam.y);   // world layer
+  drawBrain(ctx);
+  const focus = sel || hover, near = l => focus && (l.s === focus || l.t === focus), thin = 1 / Math.sqrt(cam.s);
+  for (const l of links) {
+    ctx.beginPath();
+    if (l.t.parent) { ctx.moveTo(l.s.x, l.s.y); ctx.lineTo(l.t.x, l.t.y); ctx.strokeStyle = 'rgba(170,150,165,.3)'; ctx.lineWidth = .8 * thin; }
+    else { const [qx, qy] = bend(l); ctx.moveTo(l.s.x, l.s.y); ctx.quadraticCurveTo(qx, qy, l.t.x, l.t.y);
+      ctx.strokeStyle = l.kind === 'related' ? `rgba(255,140,80,${near(l) ? .8 : .26})` : `rgba(190,170,180,${near(l) ? .55 : .1})`;
+      ctx.lineWidth = (l.kind === 'related' ? 1.3 : 1) * thin; }
+    ctx.stroke();
+  }
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i]; p.u += p.v; if (p.u >= 1) { pulses.splice(i, 1); continue; }
+    const [x, y] = along(p.l, p.u); ctx.fillStyle = rgba(p.c, .95 * Math.sin(p.u * Math.PI));
+    ctx.beginPath(); ctx.arc(x, y, 2.2 * thin, 0, 7); ctx.fill();
+  }
+  for (const n of nodes) {
+    const c = heatRGB(n.h);
+    if (n.h > .12 && !n.parent) { const glow = n.r * 3.4 * (motion ? .94 + .06 * Math.sin(t * 1.2 + n.ph) : 1), g = ctx.createRadialGradient(n.x, n.y, n.r * .4, n.x, n.y, glow);
+      g.addColorStop(0, rgba(c, .42 * n.h)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, glow, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7);
+    if (n.kind === 'root' || n.kind === 'group') { ctx.strokeStyle = n.kind === 'root' ? '#efe9e1' : '#8f8494'; ctx.lineWidth = 2 * thin; ctx.stroke();
+      if (n.kind === 'root') { ctx.fillStyle = '#efe9e1'; ctx.beginPath(); ctx.arc(n.x, n.y, 3.5, 0, 7); ctx.fill(); } }
+    else { ctx.fillStyle = n.parent ? rgba(heatRGB(Math.max(n.h, .05)), .85) : rgba(c); ctx.fill(); }
+    if (n === focus) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * thin; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4 * thin, 0, 7); ctx.stroke(); }
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);                                    // screen layer: text stays 13px at any zoom
+  const S = (x, y) => [x * cam.s + cam.x, y * cam.s + cam.y];
+  ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.lineJoin = 'round'; ctx.textAlign = 'center';
+  const used = new Set(projects.map(n => n.region));
+  for (const [name, [lx, ly]] of Object.entries(LOBES)) if (used.has(name)) {
+    const [x, y] = S(cx + lx * A, cy + ly * B - A * .2); ctx.fillStyle = 'rgba(163,154,146,.55)'; ctx.fillText(name, x, y); }
+  ctx.textAlign = 'left';
+  // The focused neuron and its folders first, then the biggest and hottest. Zooming in makes room for more,
+  // folders included; a label that would overlap one already drawn is skipped.
+  const taken = [], rank = n => (n === focus ? 1e6 : 0) + (focus && n.parent === focus ? 1e5 : 0) + (n.kind === 'root' ? 1e4 : 0) + n.r * 10 + n.h * 40 - (n.parent ? 500 : 0);
+  for (const n of [...nodes].sort((a, b) => rank(b) - rank(a))) {
+    const must = n === focus || (!!focus && n.parent === focus), rs = n.r * cam.s;
+    if (!must && (n.parent ? cam.s < 1.8 : n.kind === 'project' && rs < 6 && n.h < .45 && cam.s < 1.5)) continue;
+    const [x, y] = S(n.x, n.y); if (x < -40 || x > W + 40 || y < -20 || y > H + 20) continue;
+    const w = ctx.measureText(n.label).width, flip = x + rs + 10 + w > W - 8;
+    const lx = flip ? x - rs - 6 - w : x + rs + 6, box = [lx - 2, y - 9, lx + w + 2, y + 9];
+    if (!must && taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    taken.push(box);
+    ctx.strokeStyle = '#0f0e11'; ctx.lineWidth = 4; ctx.strokeText(n.label, lx, y + 4);
+    ctx.fillStyle = n === focus ? '#fff' : n.parent ? '#b7ada5' : n.kind === 'group' ? '#b5aab8' : '#efe9e1';
+    ctx.fillText(n.label, lx, y + 4);
+  }
+}
+
+// ---- zoom and pan: the wheel, a pinch, the buttons, or dragging empty space once zoomed in
+function fitCam(s, x, y) {                                                    // keep the brain on screen
+  cam.ts = clamp(s, 1, 6); cam.tx = clamp(x, W - W * cam.ts, 0); cam.ty = clamp(y, H - H * cam.ts, 0);
+}
+function zoomAt(sx, sy, factor) {
+  const s = clamp(cam.ts * factor, 1, 6), k = s / cam.ts;
+  fitCam(s, sx - (sx - cam.tx) * k, sy - (sy - cam.ty) * k);
+}
+$('zin').onclick = () => zoomAt(W / 2, H / 2, 1.6);
+$('zout').onclick = () => zoomAt(W / 2, H / 2, 1 / 1.6);
+$('zfit').onclick = () => fitCam(1, 0, 0);
+cv.addEventListener('wheel', e => {
+  if (cam.ts <= 1 && e.deltaY > 0) return;                                    // fully out: let the page scroll on
+  e.preventDefault(); const [sx, sy] = pt(e); zoomAt(sx, sy, Math.exp(-e.deltaY * .0015));
+}, {passive: false});
+
+function show(n) {
+  document.querySelectorAll('.lobes li').forEach(li => li.classList.toggle('on', !!n && li.dataset.id === n.id));
+  if (!n || n.kind === 'root') { card.classList.remove('on'); return; }
+  const rows = n.kind === 'group' ? [['Holds', projects.filter(p => links.some(l => l.s === n && l.t === p)).length + ' projects']]
+    : [['Created ≈', n.created], ['Last change', n.last], ['Files', (n.files ?? 0).toLocaleString()], ['Size', human(n.bytes)]].filter(r => r[1]);
+  card.innerHTML = `<h2>${esc(n.label)}</h2><div class="reg">${esc(n.kind === 'folder' ? 'Folder in ' + (n.parent?.label || '') : n.region === 'other' ? '' : n.region + ' lobe')}</div>`
+    + (n.desc ? `<p>${esc(n.desc)}</p>` : '<p></p>') + `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  card.classList.toggle('west', n.x * cam.s + cam.x > W * .55);               // never cover the neuron it describes
+  card.classList.add('on');
+}
+const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+const hit = (sx, sy) => { const [x, y] = toWorld(sx, sy); let best = null, bd = 1e9;
+  for (const n of nodes) { const d = Math.hypot(n.x - x, n.y - y) * cam.s; if (d < Math.max(n.r * cam.s + 6, 14) && d < bd) { bd = d; best = n; } } return best; };
+const touches = new Map(); let pan = null, pinch = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, pt(e));
+  if (touches.size === 2) {                                                   // second finger: pinch, and stop any drag
+    drag = null; pan = null; const [a, b] = [...touches.values()];
+    pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: cam.ts}; return;
+  }
+  const [x, y] = pt(e), n = hit(x, y); sel = n; show(n);
+  if (n) { drag = n; cv.classList.add('dragging'); }
+  else if (cam.ts > 1) { pan = {x, y, tx: cam.tx, ty: cam.ty}; cv.classList.add('dragging'); }
+});
+cv.addEventListener('pointermove', e => {
+  const [x, y] = pt(e);
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, [x, y]);
+  if (pinch && touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch.s * d / pinch.d / cam.ts); return; }
+  if (drag) { [drag.x, drag.y] = toWorld(x, y); drag.vx = drag.vy = 0; return; }
+  if (pan) { fitCam(cam.ts, pan.tx + x - pan.x, pan.ty + y - pan.y); cam.x = cam.tx; cam.y = cam.ty; return; }
+  hover = hit(x, y); cv.style.cursor = hover ? 'pointer' : cam.ts > 1 ? 'grab' : 'default'; if (!sel) show(hover);
+});
+const drop = e => {
+  touches.delete(e.pointerId); if (touches.size < 2) pinch = null;
+  pan = null; cv.classList.remove('dragging');
+  if (!drag) return; const n = drag; drag = null;
+  if (n.parent) { n.fa = Math.atan2(n.y - n.parent.y, n.x - n.parent.x); n.fd = clamp(Math.hypot(n.x - n.parent.x, n.y - n.parent.y), n.parent.r + n.r + 4, n.parent.r + 80); }
+  else if (n.kind === 'project') { const a = LOBES[n.region] || LOBES.other; n.ox = (n.x - cx) / A - a[0]; n.oy = (n.y - cy - a[1] * B) / A; }
+};
+cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+cv.addEventListener('pointerleave', () => { if (!drag) { hover = null; if (!sel) show(null); } });
+
+const active = projects.filter(n => ageDays(n.last) <= 14).length;
+const newest = projects.map(n => n.last).filter(Boolean).sort().pop() || '-';
+$('title').textContent = `${projects.length} projects, wired like a brain`;
+$('figs').innerHTML = [[projects.length, 'projects'], [(G.files || 0).toLocaleString(), 'files'], [active, 'active in the last 2 weeks'], [newest.slice(5).replace('-', '/'), 'latest change']]
+  .map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+const groups = {}; projects.forEach(n => (groups[n.region] = groups[n.region] || []).push(n));
+$('lobes').innerHTML = Object.entries(groups).sort((a, b) => b[1].length - a[1].length).map(([r, list]) => `<div><h3>${esc(r === 'other' ? 'Elsewhere' : r)}<small>${list.length}</small></h3><ul>`
+  + list.sort((a, b) => (b.last || '').localeCompare(a.last || '')).map(n => `<li data-id="${esc(n.id)}"><span class="dot" style="background:${rgba(heatRGB(n.h))}"></span>`
+  + `<span>${esc(n.label)}<span class="w">${esc(n.desc || '')}</span></span><span class="d">${esc(n.last || '')}</span></li>`).join('') + '</ul></div>').join('');
+$('lobes').addEventListener('mouseover', e => { const li = e.target.closest('li'); if (li && !sel) { hover = byId.get(li.dataset.id); show(hover); } });
+$('lobes').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; sel = byId.get(li.dataset.id); show(sel);
+  fitCam(2.2, W / 2 - sel.x * 2.2, H / 2 - sel.y * 2.2);                     // fly to it
+  stage.scrollIntoView({behavior: motion ? 'smooth' : 'auto', block: 'center'}); });
+$('foot').textContent = `Drawn ${G.generated} from ${(G.files || 0).toLocaleString()} files by brain.py, which reads names, sizes and dates only, never what is inside a file.`;
+
+const ro = new ResizeObserver(layout); ro.observe(stage); layout();
+for (let i = 0; i < 200; i++) step(0);                                          // settle before the first frame
+const frame = now => { const t = now / 1000; step(t); spawn(); draw(t); requestAnimationFrame(frame); };
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

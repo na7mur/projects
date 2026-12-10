@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red CodeK projects</title>
+<meta name="claude:search" content="Progress board for a solo developer's software projects: a Windows media downloader, a crash analyser, a PC cleaner, a Chrome capture extension, Minecraft performance mods and smaller tools. Each project gets a milestone track of done, next and locked tiles, a progress bar, test counts and what comes next. Looks like a game advancement screen over a clean status report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a status board for one person's projects, read by them and anyone they show it to
+   IDEA a game's advancement screen for a whole portfolio: every project is a track of framed tiles, unlocked or locked
+   PICTURE the board: one row per project, its milestone tiles and a progress bar, the active tile glowing
+   COLOUR deepslate band, white ground, XP lime for progress, gold for done frames, redstone red for blockers
+   TYPE Space Grotesk for titles and labels + Inter for reading
+   LAYOUT laptop: title band with finding + figures, board full width, then two-column project cards; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171b);--ink:light-dark(#1b1d21,#e9ebee);--mute:light-dark(#5b6068,#a3a9b2);--line:light-dark(#dfe2e6,#2c3037);--panel:light-dark(#f3f4f6,#1d2026);--slate:#23272e;--slate2:#30353e;--lime:light-dark(#4f9a16,#8bd13d);--limebg:light-dark(#eaf6dd,#22301a);--red:light-dark(#b8261f,#ff6b5e);--redbg:light-dark(#fbe7e5,#36201e);--gold:light-dark(#9a6b00,#e7b53c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.15;margin:0}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--lime)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--slate);color:#eef0f3}
+.top p{color:#c9ced6}
+.lede{font-size:18px;max-width:64ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin-top:22px}
+.fg{background:var(--slate2);border:2px solid #444b56;padding:12px 14px}
+.fg b{display:block;font:700 clamp(28px,4vw,38px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#9be04f;white-space:nowrap}
+.fg span{display:block;font-size:14px;color:#c9ced6}
+.note{font-size:14px;color:var(--mute)}
+.top .note{color:#a9b0ba;margin-top:14px}
+/* board */
+.board{margin-top:16px;border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(10em,15em) minmax(0,1fr) 9em;gap:10px 18px;align-items:center;padding:14px clamp(12px,2vw,20px);border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .nm b{display:block;font:700 17px/1.2 "Space Grotesk",Inter,sans-serif}
+.row .nm span{font-size:13px;color:var(--mute)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.t{width:30px;height:30px;display:grid;place-items:center;background:var(--panel);border:3px solid var(--line);box-shadow:inset -3px -3px 0 color-mix(in srgb,var(--ink) 10%,transparent),inset 3px 3px 0 color-mix(in srgb,#fff 30%,transparent);color:var(--mute)}
+.t svg{width:14px;height:14px}
+.t.d{border-color:var(--gold);background:var(--limebg);color:var(--lime)}
+.t.n{border-color:var(--lime);background:var(--bg);color:var(--lime);outline:3px solid color-mix(in srgb,var(--lime) 35%,transparent);outline-offset:2px}
+.t.b{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.pct{display:grid;gap:4px}
+.pct b{font:700 22px/1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:8px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--lime)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px}
+.key .t{width:18px;height:18px;border-width:2px;display:inline-block;vertical-align:-4px;margin-right:6px}
+@media (prefers-reduced-motion:no-preference){.t.n{animation:glow 2.4s ease-in-out infinite}}
+@keyframes glow{50%{outline-color:color-mix(in srgb,var(--lime) 75%,transparent)}}
+/* cards */
+.alt{background:var(--panel)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.card{background:var(--bg);border:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;white-space:nowrap}
+.g{background:var(--limebg);color:var(--lime)}
+.r{background:var(--redbg);color:var(--red)}
+.q{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.card dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+.card dt{color:var(--mute);font-size:14px}
+.card dd{margin:0}
+.card .stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.card .stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+ul.plain{padding-left:1.2em;margin:6px 0 0}
+ul.plain li{margin-bottom:6px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.cards,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.row{grid-template-columns:minmax(0,1fr) 6.5em}.row .tiles{grid-column:1/-1;order:3}}
+@media(max-width:600px){
+table{font-size:13px}th,td{padding:6px 4px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}
+.card dl{grid-template-columns:minmax(0,1fr)}.card dt{margin-top:4px}
+}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1 id="title">Realm 3.0.1 is built and waiting for release, and more projects are moving</h1>
+<p class="lede" id="lede">Realm, the media downloader, has a finished 3.0 redesign, a 3.0.1 fix build in testing and a Rust rewrite under way. The crash analyser has its parser and extension shell done. PC Cleaner 1.0 is finished with a public download. The Minecraft mods lifted the average from 227 to 257 FPS.</p>
+<div class="figs" id="figs"></div>
+<p class="note" id="stamp"></p>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<h2>Every project, one track each</h2>
+<p class="note">Each tile is a milestone. The bar is milestones done out of the ones planned so far.</p>
+<div class="board" id="board" role="list"></div>
+<div class="key"><span><i class="t d"></i>Done</span><span><i class="t n"></i>Working on it now</span><span><i class="t"></i>Locked: comes later</span><span><i class="t b"></i>Blocked</span></div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Where each one stands</h2>
+<p>What it is, where work stopped, and the very next step.</p>
+<div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Smaller projects</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Project</th><th>What it is</th><th>State</th></tr></thead>
+<tbody id="small"></tbody>
+</table></div>
+</div>
+<div>
+<h2>How the work is done</h2>
+<ul class="plain" id="how"></ul>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>All projects by Red CodeK. Realm's Eesa engine is by nazmur.</p>
+</div>
+</footer>
+
+<script>
+{
+const UPDATED="9 December 2026";
+const P=[
+ {name:"Realm",kind:"Windows media downloader and editor helper (formerly MediaDock)",tag:["Release waiting","g"],
+  what:"Downloads, converts and compresses media for video editors, with an After Effects and DaVinci bridge, a Rust core and the Eesa engine.",
+  at:"3.0 redesign finished; the 3.0.1 fix build (preview going black, playhead jumps) is in a day of real use before release. Rust waves R0 to R0d, R5a and R9a are done. The website now covers 3.0.1 and PC Cleaner.",
+  next:"Ship 3.0.1, publish the website, then Rust R6a (the Windows layer).",tests:1549,
+  steps:[["d","MediaDock 1.0"],["d","Renamed Realm"],["d","2.0 with Eesa convert"],["d","2.0.1 fewer antivirus alarms"],["d","3.0 redesign, waves 0 to 8"],["d","3.0.0 built"],["d","Website built"],["d","Rust R0 to R0d"],["d","Rust R5a and R9a"],["n","3.0.1 check, then release"],["l","Rust R6a Windows layer"],["l","One link hub and one extension"],["l","Automatic Realm+ licences"]]
+ },
+ {name:"AI crash handler",kind:"Finds why games and apps crash (SentinelK)",tag:["In progress","g"],
+  what:"Reads crash dumps and logs, matches known signatures (GPU access violations, driver timeouts, missing DLLs, anti-cheat), rates each fix as safe, caution or destructive, and shows it in a Chrome side panel.",
+  at:"Step 3 of the build is done: the report format, parser, signature matcher, safety model, integrity scan and the extension shell. Chrome's admin policy on the test PC blocks loading the extension, so it hasn't run live.",
+  next:"Step 4: a mock service and the API document, then a live Chrome test on a PC that allows extensions.",tests:64,
+  steps:[["d","Vision and plan"],["d","Audit: .NET 25/25"],["d","Parser and signatures"],["d","Safety model"],["d","Extension shell"],["n","Mock service and API"],["b","Live Chrome test"],["l","Real crash runs"],["l","First release"]]},
+ {name:"PC Cleaner",kind:"Careful Windows process, startup and services cleaner",tag:["1.0 done","g"],
+  what:"Shows what runs grouped by app, finds hidden programs, locks everything that must never be stopped, and closes only what you tick and confirm. Startup items and services switch off with Undo.",
+  at:"Version 1.0 is built with a clean public build and its own page on the Realm website, with the download hosted there.",
+  next:"Goes live when the website is published.",tests:99,
+  steps:[["d","Running apps"],["d","Hidden programs"],["d","Startup and tasks"],["d","Services with Undo"],["d","Optional Windows services"],["d","1.0 app build"],["d","Public build and web page"],["n","Publish with the website"]]},
+ {name:"Cairn",kind:"Chrome extension: notes, page saves, video to Discord",tag:["Needs a real test","q"],
+  what:"Saves links, notes, selected text, screenshots and pictures into a local archive, and can send the video being watched to a Discord channel through Realm.",
+  at:"Version 0.5: capture, the Video to Discord flow, pairing with Realm and the protected-site refusal all work against a pretend Realm. It runs every day from the archive.",
+  next:"Test with the real Realm app, then fold it into Realm's single extension.",tests:null,
+  steps:[["d","Local archive captures"],["d","Discord sending"],["d","Protected-site refusal"],["d","Realm pairing (pretend app)"],["n","Test with real Realm"],["l","Merge into Realm's extension"]]},
+ {name:"RealmGuard and RealmProbe",kind:"Minecraft 26.3 performance mods",tag:["257 FPS","g"],
+  what:"A measuring mod that names the mod behind every slow frame, and a fix mod built from what it found, for a heavily modded Fabric pack.",
+  at:"Average FPS up from 227 to 257 in the slowest view; best 1% and 0.1% lows 143 and 114, up from 116 and 67. RealmGuard 0.3 is installed.",
+  next:"RealmGuard 0.4 spreads tick work across frames to steady the lows.",tests:12,
+  steps:[["d","Audit and spec"],["d","RealmProbe 0.1 to 0.3"],["d","ZGC garbage collector"],["d","RealmGuard 0.1 to 0.3"],["d","Shadow pass fix"],["d","GPU crash fix"],["n","RealmGuard 0.4"],["l","FSR render scale test"],["l","Pack for friends"]]
+ },
+ {name:"Free-tier orchestrator",kind:"Hands cheap AI jobs to free models",tag:["In daily use","g"],
+  what:"Sends bulk reading, summaries and second opinions to free hosted and local models instead of paid ones, with privacy checks, timing and a log of every job.",
+  at:"Working and used every day. A shareable package exists.",
+  next:"Keep it running; tidy its guide before sharing it.",tests:null,
+  steps:[["d","Free hosted workers"],["d","Local models"],["d","Privacy checks and job log"],["d","Shareable package"],["n","Polish for sharing"]]},
+];
+const SMALL=[
+ ["Dusk","Per-site dark mode Chrome extension","Finished"],
+ ["Desktop Organizer","Arranges desktop icons, with an undo script","Finished"],
+ ["Antivirus lab","Tested why Realm's exe set off false alarms; the fix shipped in Realm 2.0.1","Finished"],
+ ["Small Windows tools","Discord chat exporter, background apps cleanup, Vulkan overlay switch-off","Finished"],
+ ["Raspberry Pi Pico labs","Nine microcontroller labs from class, weeks 9 to 11","Coursework"],
+ ["Early MediaDock","The first MediaDock and a Gemini-built version","Archived"],
+ ["Rust experiments","Small tests for Realm's Rust port","Done"]
+];
+const HOW=[
+ "Planned and built with AI coding tools: Claude Code for most work, OpenCode, Codex and Gemini for parts.",
+ "Tests are written first and must fail on the old code; the full suite runs before every save point.",
+ "Nothing is released or published without the owner's go-ahead."
+];
+
+const ico={
+ d:'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 8h2v2h2v2h2V10h2V8h2V6h2V4h2v2h-2v2h-2v2h-2v2H8v2H6v-2H4v-2H2z"/></svg>',
+ n:'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6 2h4v2h2v2h2v4h-2v2h-2v2H6v-2H4v-2H2V6h2V4h2z"/></svg>',
+ l:'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 2h6v2h2v3h1v7H2V7h1V4h2zm0 2v3h6V4zm2 5v3h2V9z"/></svg>',
+ b:'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h4v2h2v2h2V4h2V2h2v4h-2v2h2v4h-2v2h-2v-2H8v-2H6v2H4v2H2v-4h2V8H2z"/></svg>'
+};
+const WORD={d:"Done",n:"Now",l:"Locked",b:"Blocked"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=p=>Math.round(p.steps.filter(s=>s[0]==="d").length/p.steps.length*100);
+
+const done=P.reduce((a,p)=>a+p.steps.filter(s=>s[0]==="d").length,0);
+const all=P.reduce((a,p)=>a+p.steps.length,0);
+const tests=P.reduce((a,p)=>a+(p.tests||0),0);
+const figs=[
+ [P.length+SMALL.length,"projects in all, "+P.length+" big ones"],
+ [done+" / "+all,"milestones done"],
+ [tests.toLocaleString("en"),"automated tests passing"],
+ ["257 FPS","Minecraft average, up from 227"]
+];
+document.getElementById("figs").innerHTML=figs.map(f=>`<div class="fg"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+document.getElementById("stamp").textContent="Updated "+UPDATED+".";
+const WORDS=["no","one","two","three","four","five","six","seven","eight","nine"];
+document.getElementById("title").textContent=`Realm 3.0.1 is built and waiting for release, and ${WORDS[P.length-1]||P.length-1} more projects are moving`;
+
+document.getElementById("board").innerHTML=P.map(p=>`<div class="row" role="listitem">
+<div class="nm"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span></div>
+<ul class="tiles">${p.steps.map(s=>`<li class="t ${s[0]}" title="${esc(WORD[s[0]]+": "+s[1])}">${ico[s[0]]}<span hidden>${esc(WORD[s[0]]+": "+s[1])}</span></li>`).join("")}</ul>
+<div class="pct"><b>${pct(p)}%</b><div class="bar"><i style="width:${pct(p)}%"></i></div></div>
+</div>`).join("");
+
+document.getElementById("cards").innerHTML=P.map(p=>{
+ const now=p.steps.find(s=>s[0]==="n");
+ return `<article class="card"><header><h3>${esc(p.name)}</h3><span class="tag ${p.tag[1]}">${esc(p.tag[0])}</span></header>
+<dl><dt>What it is</dt><dd>${esc(p.what)}</dd><dt>Where it stands</dt><dd>${esc(p.at)}</dd><dt>Next</dt><dd>${esc(p.next)}</dd></dl>
+${p.link?`<a href="${esc(p.link[1])}">${esc(p.link[0])}</a>`:""}
+<div class="stats"><span><b>${pct(p)}%</b> of milestones</span>${now?`<span>Now: <b>${esc(now[1])}</b></span>`:""}${p.tests?`<span><b>${p.tests.toLocaleString("en")}</b> tests</span>`:""}</div></article>`}).join("");
+
+document.getElementById("small").innerHTML=SMALL.map(s=>`<tr><td data-l="Project"><b>${esc(s[0])}</b></td><td data-l="What it is">${esc(s[1])}</td><td data-l="State"><span class="tag ${s[2]==="Finished"||s[2]==="Done"?"g":"q"}">${esc(s[2])}</span></td></tr>`).join("");
+document.getElementById("how").innerHTML=HOW.map(h=>`<li>${esc(h)}</li>`).join("");
+}
+</script>
+</body>
+</html>
