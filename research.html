@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research notes · Red CodeK projects</title>
+<meta name="description" content="Things I found out while building Realm and my other projects: antivirus false alarms, code signing, file locks, process trees, cheap storage and Minecraft frame drops.">
+<style>
+:root{color-scheme:dark;--bg:#0f0e11;--ink:#efe9e1;--mute:#a39a92;--line:#2c2730;--warm:#ff6a2b;--gold:#ffcf3f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;padding:32px max(5vw,16px)}
+main{width:min(760px,100%);margin:auto}
+h1{font:600 clamp(32px,5vw,50px)/1.1 "Space Grotesk",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.02em}
+h2{font:600 26px/1.25 "Space Grotesk",Inter,sans-serif;margin:56px 0 6px;scroll-margin-top:20px}
+h3{font-size:17px;margin:24px 0 4px}
+p,li{color:#ddd6ce}.mute,.date{color:var(--mute)}.date{font-size:14px;margin:0 0 14px}
+a{color:var(--gold)}
+nav ol{padding-left:22px}nav li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.take{border-left:3px solid var(--warm);padding:4px 0 4px 16px;margin:18px 0}
+footer{color:var(--mute);font-size:14px;margin-top:64px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← All pages</a></p>
+<h1>Research notes</h1>
+<p class="mute">Building Realm and the side projects around it meant running into a lot of questions I couldn't find one clean answer to. These are the answers I ended up with. Each one was checked against the sources linked, but things like prices and sign-up rules change, so check the date on each note.</p>
+
+<nav><ol>
+ <li><a href="#antivirus">Why antivirus flags Python apps, and what actually helped</a></li>
+ <li><a href="#signing">Code signing a Windows app as one person, in 2026</a></li>
+ <li><a href="#file-open">How to tell if another program still has a file open</a></li>
+ <li><a href="#process-tree">Stopping a download without leaving ffmpeg running</a></li>
+ <li><a href="#storage">Cheap cloud storage for big video files</a></li>
+ <li><a href="#minecraft">Where my Minecraft frame drops really came from</a></li>
+</ol></nav>
+
+<h2 id="antivirus">Why antivirus flags Python apps, and what actually helped</h2>
+<p class="date">November 2026</p>
+<p>Realm is written in Python and packed into a Windows app with PyInstaller. Some antivirus programs flagged early builds even though nothing in them was harmful. I spent a while on it, and the answer was less about one magic fix and more about not looking like malware.</p>
+<h3>What looks suspicious</h3>
+<ul>
+ <li><b>Unpacking itself on every start.</b> A "one file" build is really a small launcher with a big archive glued on. Every time it starts, it unpacks everything into the Temp folder and runs from there. For Realm that was about 800 MB, every launch. Malware does exactly this, so scanners notice it.</li>
+ <li><b>Handing work to a hidden script.</b> My old uninstaller closed the app by quietly running a separate script. That pattern looks bad too.</li>
+ <li><b>No publisher details.</b> An exe with blank company and product fields gives a scanner nothing to go on.</li>
+</ul>
+<h3>The launcher experiment</h3>
+<p>A common tip is that scanners recognise PyInstaller's stock launcher, so you should compile your own. I tried it properly in a separate lab: I built the launcher from PyInstaller's own source with a different compiler, and compared it against the stock one using a tiny test app. The home-built launcher came out about a third of the size, and Windows Defender found nothing wrong with either version. So on its own, a custom launcher didn't prove anything. It also swaps in a different compiler and runtime, which is one more thing to keep working.</p>
+<div class="take"><b>What I shipped instead:</b> a portable version that's a normal zip you unpack once (no unpacking on every start), an uninstaller that closes the app by itself, and proper publisher details in the exe. Those three cleared up most of the false alarms.</div>
+<p class="mute">Tip: if you want to know whether a file is already known to a scanning service, look it up by its hash instead of uploading the file. Uploading shares your build with everyone who uses that service.</p>
+
+<h2 id="signing">Code signing a Windows app as one person, in 2026</h2>
+<p class="date">Checked late November 2026</p>
+<p>The "Windows protected your PC" warning is the most common reason people give up on installing a small developer's app. Code signing is the real fix, but the rules changed more than most guides admit.</p>
+<ul>
+ <li><b>An EV certificate no longer skips the warning.</b> That used to be the whole point of paying extra for EV. <a href="https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/">Microsoft's SmartScreen documentation</a> now says that behaviour is gone.</li>
+ <li><b>Reputation is earned per file.</b> SmartScreen trusts a specific build once enough people have run it safely. Every new version starts again from zero.</li>
+ <li><b>Microsoft's own service is the cheapest option, if you can get in.</b> It's called Artifact Signing now (it used to be Trusted Signing). Community reports say individuals can only sign up from the USA and Canada, and that new individual sign-ups were paused for a while. Check the official prerequisites page before paying for anything. Billing starts as soon as the account exists.</li>
+ <li><b>The fallback is an ordinary (OV) certificate</b> from a certificate authority that accepts individuals. Since 2023 its private key has to live on a hardware token or in a cloud HSM, not in a file on your PC.</li>
+</ul>
+<div class="take"><b>How to sign:</b> sign every exe and dll inside the app first and the installer last, and always add a trusted timestamp (RFC 3161) so the signature stays valid after the certificate expires.</div>
+<p>For now Realm isn't signed. Its release notes tell people how to get past the warning safely instead.</p>
+
+<h2 id="file-open">How to tell if another program still has a file open</h2>
+<p class="date">November 2026</p>
+<p>I wanted Realm to clean up old video files automatically, without ever deleting something a video editor is still using. "Is this file open?" turns out to be a surprisingly slippery question on Windows.</p>
+<ul>
+ <li><b>Use the Windows Restart Manager.</b> It's the same system installers use to say "close these apps first". It works without admin rights and tells you <i>which</i> program is holding the file, not just that one is.</li>
+ <li><b>Trying to open the file exclusively</b> only gives you a yes or no answer, and it can't tell you who's holding it.</li>
+ <li><b>The catch:</b> some programs open files in a way that allows deleting them while they're still reading. A check will say "safe" when it isn't. Video editors like After Effects and DaVinci Resolve also keep their own caches and proxy files that no lock check can see.</li>
+</ul>
+<div class="take"><b>The rule I settled on:</b> check again right before every delete, treat the delete itself as the last check, and let people pin files they care about. Pinning is the only thing that's 100% safe.</div>
+
+<h2 id="process-tree">Stopping a download without leaving ffmpeg running</h2>
+<p class="date">November 2026</p>
+<p>Realm runs yt-dlp to download and ffmpeg to convert. yt-dlp starts ffmpeg itself. If you cancel and only stop yt-dlp, ffmpeg can keep running in the background, still eating your CPU and holding the file open.</p>
+<ul>
+ <li><b>Put each download in its own Windows Job Object</b>, set to kill everything inside it when the job closes. Anything a process starts joins the same job automatically, so closing the job takes down yt-dlp, ffmpeg and anything else in one go.</li>
+ <li><b>Close the small gap at start-up.</b> If you start the program and then add it to the job, there's a brief moment where it runs outside the job. Starting it paused, adding it to the job, and then letting it run closes that gap.</li>
+ <li><b>Read progress as data, not screen text.</b> yt-dlp can print its progress in a format you choose, so the app can read clean lines instead of scraping a progress bar.</li>
+ <li><b>Let yt-dlp update itself.</b> Sites change constantly, so yt-dlp needs updating often. Keep a writable copy in the user's app data folder, separate from the one installed with the app.</li>
+</ul>
+
+<h2 id="storage">Cheap cloud storage for big video files</h2>
+<p class="date">Prices checked late November 2026</p>
+<p>I looked at where to keep a backup copy of large video files cheaply. Short version: the cheapest choice depends on how often you download the files again.</p>
+<table>
+ <tr><th>Service</th><th>Storage per TB a month</th><th>Good for</th><th>Watch out for</th></tr>
+ <tr><td><a href="https://www.backblaze.com/cloud-storage/pricing">Backblaze B2</a></td><td>about $6.95</td><td>Storing lots, reading rarely</td><td>Free downloads only up to about three times what you store</td></tr>
+ <tr><td><a href="https://developers.cloudflare.com/r2/pricing/">Cloudflare R2</a></td><td>about $15</td><td>Files you pull back down often</td><td>Costs more to store, but downloading is free</td></tr>
+ <tr><td><a href="https://wasabi.com/pricing">Wasabi</a></td><td>$7.99</td><td>Files you keep a long time</td><td>Charges at least 90 days per file, which hurts if files come and go</td></tr>
+</table>
+<p><b>Discord isn't storage.</b> It's tempting because it's free, but the upload limit for free accounts is now 20 MB, links to files expire after a day outside Discord, it's against their terms, and one ban loses everything.</p>
+<div class="take"><b>How I'd build it:</b> put any S3-compatible service behind one small interface (put, get, read a range, delete), split files into encrypted chunks of 8 to 16 MB with a checksum on each one, and write the list of chunks last, so a half-finished upload never looks complete.</div>
+
+<h2 id="minecraft">Where my Minecraft frame drops really came from</h2>
+<p class="date">December 2026</p>
+<p>I'm building two performance mods for a heavily modded Minecraft setup, one to measure and one to fix. I asked two AI tools to review my numbers. Both gave confident explanations, and checking them against the actual game logs showed that several were wrong. The biggest lesson was to read the logs before believing anyone's theory, my own included.</p>
+<ul>
+ <li><b>The scary one-second freeze was me turning shaders on.</b> The log showed the shader pack loading at exactly that moment. It wasn't rain or the frame-rate setting, which were the guesses. Loading a shader pack has a normal one-time cost.</li>
+ <li><b>My "best" run wasn't a fair comparison.</b> Shaders had quietly been switched off for it. Once I lined up every run with its real settings, the picture changed.</li>
+ <li><b>Settings can depend on start-up order.</b> One mod's GPU culling only turns on if shaders are enabled when the game starts. Turning shaders on mid-session left it off, so all of those runs were measuring a different setup.</li>
+ <li><b>The real stutter left was a short freeze, under a second, every time I went through a portal.</b> Nothing in the stack keeps a cache of compiled graphics pipelines, so they get rebuilt on every dimension change.</li>
+</ul>
+<div class="take"><b>What I do now:</b> measure first, with clean runs where only one thing changes. Only then write code, starting with the fix that's cheapest to try.</div>
+
+<footer>
+ Written by Red CodeK. AI tools helped me research and fact-check these notes, and I tested what I could myself. Product names belong to their owners. Found something out of date? Treat the dates above as the last time I checked.
+ <br><a href="credits.html">Credits and thanks</a> · <a href="issues.html">Known issues</a>
+</footer>
+</main>
+</body>
+</html>
