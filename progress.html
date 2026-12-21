@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Red CodeK projects</title>
-<meta name="claude:search" content="Progress board for a solo developer's software projects: a Windows media downloader, a crash analyser, a PC cleaner, a Chrome capture extension, Minecraft performance mods and smaller tools. Each project gets a milestone track of done, next and locked tiles, a progress bar, test counts and what comes next. Looks like a game advancement screen over a clean status report.">
+<meta name="claude:search" content="Progress board for a solo developer's software projects: a Windows media downloader, a crash analyser, a PC cleaner, a Chrome capture extension and smaller tools. Each project gets a milestone track of done, next and locked tiles, a progress bar, test counts and what comes next. Looks like a game advancement screen over a clean status report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -93,7 +93,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 <header class="band top">
 <div class="wrap">
 <h1 id="title">Realm 3.0.1 is built and waiting for release, and more projects are moving</h1>
-<p class="lede" id="lede">Realm, the media downloader, has a finished 3.0 redesign, a 3.0.1 fix build in testing and a Rust rewrite under way. The crash analyser has its parser and extension shell done. PC Cleaner 1.0 is finished with a public download. The Minecraft mods lifted the average from 227 to 257 FPS.</p>
+<p class="lede" id="lede">Realm, the media downloader, has a finished 3.0 redesign, a 3.0.1 fix build in testing and a Rust rewrite under way, and one browser link with a single extension is being built. The crash analyser has its parser and extension shell done. PC Cleaner 1.0 is finished with a public download.</p>
 <div class="figs" id="figs"></div>
 <p class="note" id="stamp"></p>
 </div>
@@ -140,13 +140,13 @@ table{font-size:13px}th,td{padding:6px 4px}
 
 <script>
 {
-const UPDATED="9 December 2026";
+const UPDATED="20 December 2026";
 const P=[
  {name:"Realm",kind:"Windows media downloader and editor helper (formerly MediaDock)",tag:["Release waiting","g"],
   what:"Downloads, converts and compresses media for video editors, with an After Effects and DaVinci bridge, a Rust core and the Eesa engine.",
-  at:"3.0 redesign finished; the 3.0.1 fix build (preview going black, playhead jumps) is in a day of real use before release. Rust waves R0 to R0d, R5a and R9a are done. The website now covers 3.0.1 and PC Cleaner.",
-  next:"Ship 3.0.1, publish the website, then Rust R6a (the Windows layer).",tests:1549,
-  steps:[["d","MediaDock 1.0"],["d","Renamed Realm"],["d","2.0 with Eesa convert"],["d","2.0.1 fewer antivirus alarms"],["d","3.0 redesign, waves 0 to 8"],["d","3.0.0 built"],["d","Website built"],["d","Rust R0 to R0d"],["d","Rust R5a and R9a"],["n","3.0.1 check, then release"],["l","Rust R6a Windows layer"],["l","One link hub and one extension"],["l","Automatic Realm+ licences"]]
+  at:"3.0 redesign finished; the 3.0.1 fix build (preview going black, playhead jumps) is waiting on a day of real use before release. The Rust rewrite has merged R5a (progress) and R9a (bundled FFmpeg) on top of R6a, where each task runs in its own Windows job, so Cancel stops everything it started. A flight recorder and clearer error reports are in, and a review pass on them landed. Library search is now live and forgiving of typos. Realm Link has its protocol, hub and one extension, with Discord archiving and the setup steps reviewed and fixed. The preview-going-black work moved on to one shared playback session, with a black-preview watch that saves a snapshot. The first AI engine layer is started.",
+  next:"Ship 3.0.1 and publish the website, then finish the playback-session fix and Realm Link.",tests:1604,
+  steps:[["d","MediaDock 1.0"],["d","Renamed Realm"],["d","2.0 with Eesa convert"],["d","2.0.1 fewer antivirus alarms"],["d","3.0 redesign, waves 0 to 8"],["d","3.0.0 built"],["d","Website built"],["d","Rust R0 to R0d"],["d","Rust R5a and R9a"],["d","Rust R6a Windows layer"],["d","Flight recorder and error reports"],["n","3.0.1 check, then release"],["n","One link hub and one extension"],["l","Automatic Realm+ licences"]]
  },
  {name:"AI crash handler",kind:"Finds why games and apps crash (SentinelK)",tag:["In progress","g"],
   what:"Reads crash dumps and logs, matches known signatures (GPU access violations, driver timeouts, missing DLLs, anti-cheat), rates each fix as safe, caution or destructive, and shows it in a Chrome side panel.",
@@ -155,7 +155,7 @@ const P=[
   steps:[["d","Vision and plan"],["d","Audit: .NET 25/25"],["d","Parser and signatures"],["d","Safety model"],["d","Extension shell"],["n","Mock service and API"],["b","Live Chrome test"],["l","Real crash runs"],["l","First release"]]},
  {name:"PC Cleaner",kind:"Careful Windows process, startup and services cleaner",tag:["1.0 done","g"],
   what:"Shows what runs grouped by app, finds hidden programs, locks everything that must never be stopped, and closes only what you tick and confirm. Startup items and services switch off with Undo.",
-  at:"Version 1.0 is built with a clean public build and its own page on the Realm website, with the download hosted there.",
+  at:"Version 1.0 is built with a clean public build and its own page on the Realm website, with the download hosted there. Since then it gained a Temp files tab that ranks what is in the temp folder and clears old items to the Recycle Bin, and a switch for the Discord CPU cap. Neither is in the public download yet.",
   next:"Goes live when the website is published.",tests:99,
   steps:[["d","Running apps"],["d","Hidden programs"],["d","Startup and tasks"],["d","Services with Undo"],["d","Optional Windows services"],["d","1.0 app build"],["d","Public build and web page"],["n","Publish with the website"]]},
  {name:"Cairn",kind:"Chrome extension: notes, page saves, video to Discord",tag:["Needs a real test","q"],
@@ -163,12 +163,6 @@ const P=[
   at:"Version 0.5: capture, the Video to Discord flow, pairing with Realm and the protected-site refusal all work against a pretend Realm. It runs every day from the archive.",
   next:"Test with the real Realm app, then fold it into Realm's single extension.",tests:null,
   steps:[["d","Local archive captures"],["d","Discord sending"],["d","Protected-site refusal"],["d","Realm pairing (pretend app)"],["n","Test with real Realm"],["l","Merge into Realm's extension"]]},
- {name:"RealmGuard and RealmProbe",kind:"Minecraft 26.3 performance mods",tag:["257 FPS","g"],
-  what:"A measuring mod that names the mod behind every slow frame, and a fix mod built from what it found, for a heavily modded Fabric pack.",
-  at:"Average FPS up from 227 to 257 in the slowest view; best 1% and 0.1% lows 143 and 114, up from 116 and 67. RealmGuard 0.3 is installed.",
-  next:"RealmGuard 0.4 spreads tick work across frames to steady the lows.",tests:12,
-  steps:[["d","Audit and spec"],["d","RealmProbe 0.1 to 0.3"],["d","ZGC garbage collector"],["d","RealmGuard 0.1 to 0.3"],["d","Shadow pass fix"],["d","GPU crash fix"],["n","RealmGuard 0.4"],["l","FSR render scale test"],["l","Pack for friends"]]
- },
  {name:"Free-tier orchestrator",kind:"Hands cheap AI jobs to free models",tag:["In daily use","g"],
   what:"Sends bulk reading, summaries and second opinions to free hosted and local models instead of paid ones, with privacy checks, timing and a log of every job.",
   at:"Working and used every day. A shareable package exists.",
@@ -182,7 +176,8 @@ const SMALL=[
  ["Small Windows tools","Discord chat exporter, background apps cleanup, Vulkan overlay switch-off","Finished"],
  ["Raspberry Pi Pico labs","Nine microcontroller labs from class, weeks 9 to 11","Coursework"],
  ["Early MediaDock","The first MediaDock and a Gemini-built version","Archived"],
- ["Rust experiments","Small tests for Realm's Rust port","Done"]
+ ["Rust experiments","Small tests for Realm's Rust port","Done"],
+ ["DiscordCap","Keeps Discord under a small CPU cap so games keep the processor","Working (v3)"]
 ];
 const HOW=[
  "Planned and built with AI coding tools: Claude Code for most work, OpenCode, Codex and Gemini for parts.",
@@ -207,7 +202,6 @@ const figs=[
  [P.length+SMALL.length,"projects in all, "+P.length+" big ones"],
  [done+" / "+all,"milestones done"],
  [tests.toLocaleString("en"),"automated tests passing"],
- ["257 FPS","Minecraft average, up from 227"]
 ];
 document.getElementById("figs").innerHTML=figs.map(f=>`<div class="fg"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
 document.getElementById("stamp").textContent="Updated "+UPDATED+".";

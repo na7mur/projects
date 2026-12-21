@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Research notes · Red CodeK projects</title>
-<meta name="description" content="Things I found out while building Realm and my other projects: antivirus false alarms, code signing, file locks, process trees, cheap storage and Minecraft frame drops.">
+<meta name="description" content="Things I found out while building Realm and my other projects: antivirus false alarms, code signing, file locks, process trees and cheap storage.">
 <style>
 :root{color-scheme:dark;--bg:#0f0e11;--ink:#efe9e1;--mute:#a39a92;--line:#2c2730;--warm:#ff6a2b;--gold:#ffcf3f}
 *{box-sizing:border-box;min-width:0}
@@ -34,7 +34,6 @@ footer{color:var(--mute);font-size:14px;margin-top:64px;border-top:1px solid var
  <li><a href="#file-open">How to tell if another program still has a file open</a></li>
  <li><a href="#process-tree">Stopping a download without leaving ffmpeg running</a></li>
  <li><a href="#storage">Cheap cloud storage for big video files</a></li>
- <li><a href="#minecraft">Where my Minecraft frame drops really came from</a></li>
 </ol></nav>
 
 <h2 id="antivirus">Why antivirus flags Python apps, and what actually helped</h2>
@@ -94,17 +93,6 @@ footer{color:var(--mute);font-size:14px;margin-top:64px;border-top:1px solid var
 </table>
 <p><b>Discord isn't storage.</b> It's tempting because it's free, but the upload limit for free accounts is now 20 MB, links to files expire after a day outside Discord, it's against their terms, and one ban loses everything.</p>
 <div class="take"><b>How I'd build it:</b> put any S3-compatible service behind one small interface (put, get, read a range, delete), split files into encrypted chunks of 8 to 16 MB with a checksum on each one, and write the list of chunks last, so a half-finished upload never looks complete.</div>
-
-<h2 id="minecraft">Where my Minecraft frame drops really came from</h2>
-<p class="date">December 2026</p>
-<p>I'm building two performance mods for a heavily modded Minecraft setup, one to measure and one to fix. I asked two AI tools to review my numbers. Both gave confident explanations, and checking them against the actual game logs showed that several were wrong. The biggest lesson was to read the logs before believing anyone's theory, my own included.</p>
-<ul>
- <li><b>The scary one-second freeze was me turning shaders on.</b> The log showed the shader pack loading at exactly that moment. It wasn't rain or the frame-rate setting, which were the guesses. Loading a shader pack has a normal one-time cost.</li>
- <li><b>My "best" run wasn't a fair comparison.</b> Shaders had quietly been switched off for it. Once I lined up every run with its real settings, the picture changed.</li>
- <li><b>Settings can depend on start-up order.</b> One mod's GPU culling only turns on if shaders are enabled when the game starts. Turning shaders on mid-session left it off, so all of those runs were measuring a different setup.</li>
- <li><b>The real stutter left was a short freeze, under a second, every time I went through a portal.</b> Nothing in the stack keeps a cache of compiled graphics pipelines, so they get rebuilt on every dimension change.</li>
-</ul>
-<div class="take"><b>What I do now:</b> measure first, with clean runs where only one thing changes. Only then write code, starting with the fix that's cheapest to try.</div>
 
 <footer>
  Written by Red CodeK. AI tools helped me research and fact-check these notes, and I tested what I could myself. Product names belong to their owners. Found something out of date? Treat the dates above as the last time I checked.
