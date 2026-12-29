@@ -17,11 +17,25 @@
       var v;
       if (el.dataset.from === 'brain.html') v = (/"projects": (\d+)/.exec(t) || [])[1];
       else if (el.dataset.from === 'issues.html') v = (/(\d+) open or blocked/.exec(t) || [])[1];
+      else if (el.dataset.from === 'credits.html') v = (t.match(/<li>/g) || []).length;
       else if (el.dataset.from === 'research.html') v = (t.match(/<h2 id=/g) || []).length;
       else { var s = t.match(/\["[dnlb]","/g) || []; if (s.length) v = s.filter(function (x) { return x[2] === 'd'; }).length + '/' + s.length; }
       if (v) el.textContent = v;
     }).catch(function () {});
   });
+
+  // the ruler and status line of the main site
+  var make = function (tag, cls) { var e = doc.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); return e; };
+  var ruler = make('div', 'ruler'), done = doc.createElement('b'), bar = make('div', 'status');
+  var where = doc.createElement('span'), pct = doc.createElement('span'), clock = doc.createElement('span');
+  ruler.append(done); bar.append(where, pct, clock); doc.body.append(ruler, bar);
+  function read() {
+    var max = root.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0, d = new Date();
+    done.style.width = p * 100 + '%'; pct.textContent = 'scroll ' + Math.round(p * 100) + '%';
+    where.textContent = '» ' + doc.title.split(' · ')[0];
+    clock.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); setInterval(read, 15000); read();
 
   // the logo in typed characters under a floating halo; some letters come loose and fall
   var cv = doc.querySelector('.figure'); if (!cv) return;

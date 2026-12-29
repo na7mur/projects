@@ -1,19 +1,31 @@
-/* the brain page, laid over its own layout */
-.brain{font-family:system-ui,"Segoe UI",sans-serif}
-.brain .band>div h1{font-size:clamp(2.4rem,4.8vw,4rem)}
-.brain footer{margin-top:0}
-.brain .figs{margin:0;border:0;gap:4px 28px}
-.brain .figs b{display:block;font:700 2.4rem/1 var(--head);color:var(--sig)}
-.brain .figs span{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-/* the scan itself stays dark in both colour modes */
-.brain .stage{color-scheme:dark;--ink:#ece9f4;--mute:#a29db0;--line:#35313f;--sig:#ef7b45;background:#18161e;color:var(--ink);border-top:1px solid var(--strong);border-bottom:1px solid var(--strong);margin-top:18px}
-.brain .zoom button,.brain .tolist{border-radius:0;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:#18161e;color:#ece9f4;border-color:#635d73}
-.brain .listhead .tolist{background:var(--bg);color:var(--ink);border-color:var(--strong)}
-.brain .legend{background:rgba(24,22,30,.88);border-radius:0;font:11px var(--mono);text-transform:uppercase}
-.brain .ramp{border-radius:0;background:linear-gradient(90deg,#e9bd74,#ef7b45,#8a5fd0,#4a4458)}
-.brain .card{border-radius:0;background:rgba(33,31,41,.96);border-color:#635d73}
-.brain .card h2,.brain .listhead h2,.brain .lobes h3{font-family:var(--head);text-transform:uppercase}
-.brain .lobes h3{font-size:1.4rem}
-.brain .lobes li:hover,.brain .lobes li.on{color:var(--sig)}
-.brain .lobes .dot{border-radius:0}
-.brain .bar-top{display:block;padding:0}
+/* the projects brain: a globe console like the Lorite one */
+.brain main{padding-top:24px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.head .kicker{margin-bottom:8px}
+.head h1{margin:0 0 14px;max-width:none}
+.controls{display:flex;gap:6px;margin-bottom:14px}
+.brain button,.brain input{border:1px solid var(--strong);border-radius:0;background:var(--bg);color:var(--ink);font:700 12px var(--mono);letter-spacing:.06em}
+.brain button{min-height:40px;min-width:44px;padding:0 14px;text-transform:uppercase;cursor:pointer}
+.brain button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.brain button:hover{background:var(--sig);border-color:var(--sig);color:var(--sigink)}
+.console{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:6px;padding:6px;border:1px solid var(--frame);background:var(--scan),var(--surface)}
+.stage{position:relative;height:clamp(460px,calc(100vh - 290px),820px);border:1px solid var(--frame);background:var(--bg);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.hint{position:absolute;left:12px;bottom:8px;margin:0;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+aside{border:1px solid var(--frame);background:var(--bg);padding:12px;overflow-y:auto;height:clamp(460px,calc(100vh - 290px),820px)}
+#find{width:100%;padding:11px 12px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.brain .chips button{display:flex;gap:7px;align-items:center;min-height:32px;padding:0 9px;font-size:11px;border-color:var(--rule);text-transform:none}
+.brain .chips button[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--ink)}
+.brain .chips button:hover{color:var(--sigink)}
+.sign{width:12px;height:12px;flex:none}
+#story{border-bottom:1px solid var(--frame);margin-bottom:6px;padding-bottom:12px}
+#story h2{font-size:1.15rem;margin:8px 0 6px}
+#story p{margin:0 0 8px;font-size:14px}
+#story dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font:12px var(--mono);color:var(--mute)}
+#story dd{margin:0;color:var(--ink)}
+.brain #list button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px dashed var(--rule);padding:8px 2px;text-align:left;font:13px system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.brain #list button span:last-child{font:11px var(--mono);color:var(--mute)}
+.brain #list button:hover,.brain #list button[aria-current]{background:var(--soft);color:var(--sig)}
+@media(max-width:860px){.console{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(360px,110vw,560px)}aside{height:auto;max-height:520px}.hint{display:none}}
