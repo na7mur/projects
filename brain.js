@@ -7,6 +7,11 @@
   var BANDS = [['AI tooling', '--violet', 'diamond'], ['Crash hunting', '--rose', 'triangle'], ['Realm', '--sig', 'circle'], ['Everyday tools', '--ice', 'square'], ['School', '--sand', 'hexagon']];
   var LAT = [58, 30, 2, -28, -55];
   var projects = G.nodes.filter(function (n) { return n.kind === 'project'; });
+  // a group this file does not know yet gets its own band at the bottom, so no project drops off the globe
+  if (projects.some(function (n) { return !BANDS.some(function (b) { return b[0] === n.region; }); })) {
+    BANDS.push(['Elsewhere', '--mute', 'circle']); LAT.push(-74);
+    projects.forEach(function (n) { if (!BANDS.some(function (b) { return b[0] === n.region; })) n.region = 'Elsewhere'; });
+  }
   BANDS.forEach(function (b, i) {
     var own = projects.filter(function (n) { return n.region === b[0]; });
     own.forEach(function (n, k) {
