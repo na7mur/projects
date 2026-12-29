@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Projects brain</title>
 <meta name="claude:search" content="An interactive map of a folder of software projects drawn as a living brain. Each project is a glowing neuron placed in a lobe by theme, sized by how many files it holds and coloured by how recently it changed, with signals travelling along the links between projects. Zoom in with the wheel, a pinch or the plus button, drag neurons around, hover or tap one to read what it is, and browse the lobes listed below. A second brain, project constellation or knowledge graph view.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE a piece for showing work: calm, precise, a little alive
    IDEA a brain scan: grey tissue with activity lit up like an fMRI heat map
@@ -15,16 +12,15 @@
    COLOUR charcoal ground, warm grey tissue, heat from ember to gold for how recently a project changed
    TYPE Space Grotesk 600 + Inter
    LAYOUT laptop: title left and figures right, brain full width beneath, lobes as columns below; phone: same order stacked */
-:root{color-scheme:dark;--bg:#0f0e11;--ink:#efe9e1;--mute:#a39a92;--line:#2c2730;--warm:#ff6a2b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
 .band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;padding-top:clamp(20px,3vw,40px)}
-h1{font:600 clamp(30px,4.2vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0;max-width:17ch}
+h1{font:600 clamp(30px,4.2vw,48px)/1.05 system-ui,sans-serif;letter-spacing:-.02em;margin:0;max-width:17ch}
 .lede{color:var(--mute);margin:10px 0 0;max-width:60ch}
 .figs{display:flex;flex-wrap:wrap;gap:4px 28px}
-.figs b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.figs b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 system-ui,sans-serif;white-space:nowrap}
 .figs span{color:var(--mute);font-size:13px;white-space:nowrap}
 .stage{position:relative;height:clamp(440px,76vh,800px);margin-top:4px;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -34,26 +30,26 @@ h1{font:600 clamp(30px,4.2vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;letter-
 .ramp+div{display:flex;justify-content:space-between;width:170px}
 .zoom{position:absolute;right:max(4vw,16px);top:12px;display:flex;gap:6px;align-items:center}
 .zoom span{color:var(--mute);font-size:13px;margin-right:6px}
-.zoom button{min-width:44px;height:44px;padding:0 12px;border-radius:8px;border:1px solid #3a333e;background:rgba(22,20,25,.9);color:var(--ink);font:500 16px Inter,sans-serif;cursor:pointer}
+.zoom button{min-width:44px;height:44px;padding:0 12px;border-radius:8px;border:1px solid #3a333e;background:rgba(22,20,25,.9);color:var(--ink);font:500 16px system-ui,sans-serif;cursor:pointer}
 .zoom button:hover{border-color:#6a5e6e}
 .zoom button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
-.tolist{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3a333e;background:rgba(22,20,25,.92);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.tolist{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3a333e;background:rgba(22,20,25,.92);color:var(--ink);font:500 15px system-ui,sans-serif;cursor:pointer}
 .tolist:hover{border-color:var(--warm)}
 .tolist:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
 .stage .tolist{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
 .listhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:28px;border-top:1px solid var(--line)}
-.listhead h2{font:600 24px/1.2 "Space Grotesk",Inter,sans-serif;margin:0}
+.listhead h2{font:600 24px/1.2 system-ui,sans-serif;margin:0}
 .card{position:absolute;right:max(4vw,16px);bottom:16px;width:min(340px,calc(100% - 32px));background:rgba(22,20,25,.94);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;display:none}
 .card.on{display:block}
 .card.west{right:auto;left:max(4vw,16px)}
-.card h2{font:600 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0}
+.card h2{font:600 20px/1.2 system-ui,sans-serif;margin:0}
 .card .reg{color:var(--warm);font-size:13px}
 .card p{margin:8px 0}
 .card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;color:var(--mute)}
 .card dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
 .lobes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 36px;padding-top:20px;padding-bottom:40px}
-.lobes h3{font:600 18px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
-.lobes h3 small{color:var(--mute);font:400 13px Inter,sans-serif;margin-left:6px}
+.lobes h3{font:600 18px/1.2 system-ui,sans-serif;margin:0 0 6px}
+.lobes h3 small{color:var(--mute);font:400 13px system-ui,sans-serif;margin-left:6px}
 .lobes ul{list-style:none;margin:0;padding:0}
 .lobes li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .lobes li:hover,.lobes li.on{color:#fff}
@@ -63,8 +59,13 @@ h1{font:600 clamp(30px,4.2vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;letter-
 footer{color:var(--mute);font-size:13px;padding-bottom:32px}
 @media(max-width:700px){.stage{height:clamp(380px,120vw,560px)}.card{left:16px;right:16px;width:auto;bottom:72px}.zoom span{display:none}.legend{top:66px}}
 </style>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+<link rel="stylesheet" href="brain.css">
 </head>
-<body>
+<body class="brain">
+<header class="bar-top"><div><a class="name" href="index.html">Red CodeK</a><a class="out" href="https://nazmur.pages.dev/">nazmur.pages.dev</a><button type="button" class="mode">dark</button><nav class="tabs" aria-label="Pages"><a href="index.html">Overview</a><a href="progress.html">Progress</a><a href="brain.html" aria-current="page">Brain</a><a href="issues.html">Issues</a><a href="research.html">Research</a><a href="credits.html">Credits</a></nav></div></header>
 <header class="band">
  <div><h1 id="title">Every project, wired like a brain</h1>
  <p class="lede">Each neuron is a project. Its size is how much is in it; its heat is how recently it changed. Signals run along the links between projects that feed each other. Zoom in to see more, drag a neuron anywhere, or hover or tap one to read about it.</p></div>
@@ -91,7 +92,7 @@ const parseDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return
 const today = parseDay(G.generated) || new Date();
 const ageDays = s => { const d = parseDay(s); return d ? Math.max(0, (today - d) / 864e5) : 999; };
 const human = b => { if (!b) return '-'; const u = ['B','KB','MB','GB','TB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toFixed(1) : b) + ' ' + u[i]; };
-const RAMP = [[0,[74,67,77]],[.25,[184,64,28]],[.6,[255,106,43]],[1,[255,207,63]]];
+const RAMP = [[0,[74,68,88]],[.25,[138,95,208]],[.6,[239,123,69]],[1,[233,189,116]]];
 const heatRGB = h => { for (let i = 1; i < RAMP.length; i++) if (h <= RAMP[i][0]) { const [a, ca] = RAMP[i-1], [b, cb] = RAMP[i], t = (h - a) / (b - a); return ca.map((v, k) => Math.round(v + (cb[k] - v) * t)); } return RAMP[3][1]; };
 const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -135,19 +136,19 @@ function cerebrum(c) {
   c.closePath();
 }
 function drawBrain(c) {                                                       // vector, so it stays sharp when zoomed
-  c.fillStyle = '#221e25';                                                    // brainstem
+  c.fillStyle = '#211f29';                                                    // brainstem
   c.beginPath(); c.moveTo(cx + .16 * A, cy + .55 * B);
   c.bezierCurveTo(cx + .2 * A, cy + 1.05 * B, cx + .22 * A, cy + 1.2 * B, cx + .2 * A, cy + 1.6 * B);
   c.lineTo(cx + .36 * A, cy + 1.6 * B);
   c.bezierCurveTo(cx + .36 * A, cy + 1.15 * B, cx + .38 * A, cy + .9 * B, cx + .42 * A, cy + .6 * B); c.fill();
   c.save(); c.beginPath(); c.ellipse(cx + .56 * A, cy + .74 * B, .34 * A, .24 * B, -.1, 0, 7); // cerebellum
-  c.fillStyle = '#2a252e'; c.fill(); c.clip(); c.strokeStyle = '#3d3542'; c.lineWidth = 1.4;
+  c.fillStyle = '#25222d'; c.fill(); c.clip(); c.strokeStyle = '#35313f'; c.lineWidth = 1.4;
   for (let k = -6; k <= 6; k++) { c.beginPath(); c.ellipse(cx + .56 * A, cy + .74 * B + k * B * .045, .36 * A, .05 * B, -.1, Math.PI * .05, Math.PI * .95); c.stroke(); }
   c.restore();
   c.save(); cerebrum(c);
   const g = c.createRadialGradient(cx - .2 * A, cy - .3 * B, A * .1, cx, cy, A * 1.1);
-  g.addColorStop(0, '#3b3440'); g.addColorStop(1, '#27222b'); c.fillStyle = g; c.fill(); c.clip();
-  c.strokeStyle = 'rgba(92,80,98,.8)'; c.lineWidth = 1.7; c.lineCap = 'round';  // gyri: seeded wandering folds, same every frame
+  g.addColorStop(0, '#2f2c39'); g.addColorStop(1, '#211f29'); c.fillStyle = g; c.fill(); c.clip();
+  c.strokeStyle = 'rgba(99,93,115,.55)'; c.lineWidth = 1.7; c.lineCap = 'round';  // gyri: seeded wandering folds, same every frame
   let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   for (let k = 0; k < 34; k++) {
     let x = cx + (r() * 2 - 1) * A * .95, y = cy + (r() * 2 - 1) * B * .9, a = r() * 6.3;
@@ -156,11 +157,11 @@ function drawBrain(c) {                                                       //
       c.quadraticCurveTo(x + Math.cos(a + 1) * A * .05, y + Math.sin(a + 1) * A * .05, nx, ny); x = nx; y = ny; }
     c.stroke();
   }
-  c.strokeStyle = '#141216'; c.lineWidth = 3.2;                               // the two great fissures
+  c.strokeStyle = '#15131a'; c.lineWidth = 3.2;                               // the two great fissures
   c.beginPath(); c.moveTo(cx + .05 * A, cy - 1.02 * B); c.bezierCurveTo(cx - .02 * A, cy - .5 * B, cx - .16 * A, cy - .2 * B, cx - .16 * A, cy + .22 * B); c.stroke();
   c.beginPath(); c.moveTo(cx - .58 * A, cy + .3 * B); c.bezierCurveTo(cx - .3 * A, cy + .18 * B, cx + .05 * A, cy + .12 * B, cx + .38 * A, cy - .08 * B); c.stroke();
   c.restore();
-  cerebrum(c); c.strokeStyle = '#5d5262'; c.lineWidth = 1.5; c.stroke();
+  cerebrum(c); c.strokeStyle = '#635d73'; c.lineWidth = 1.5; c.stroke();
 }
 function layout() {
   const box = stage.getBoundingClientRect(); W = box.width; H = box.height; dpr = Math.min(2, devicePixelRatio || 1);
@@ -213,7 +214,7 @@ function draw(t) {
     ctx.beginPath();
     if (l.t.parent) { ctx.moveTo(l.s.x, l.s.y); ctx.lineTo(l.t.x, l.t.y); ctx.strokeStyle = 'rgba(170,150,165,.3)'; ctx.lineWidth = .8 * thin; }
     else { const [qx, qy] = bend(l); ctx.moveTo(l.s.x, l.s.y); ctx.quadraticCurveTo(qx, qy, l.t.x, l.t.y);
-      ctx.strokeStyle = l.kind === 'related' ? `rgba(255,140,80,${near(l) ? .8 : .26})` : `rgba(190,170,180,${near(l) ? .55 : .1})`;
+      ctx.strokeStyle = l.kind === 'related' ? `rgba(239,123,69,${near(l) ? .8 : .26})` : `rgba(190,170,180,${near(l) ? .55 : .1})`;
       ctx.lineWidth = (l.kind === 'related' ? 1.3 : 1) * thin; }
     ctx.stroke();
   }
@@ -234,7 +235,7 @@ function draw(t) {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);                                    // screen layer: text stays 13px at any zoom
   const S = (x, y) => [x * cam.s + cam.x, y * cam.s + cam.y];
-  ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.lineJoin = 'round'; ctx.textAlign = 'center';
+  ctx.font = '500 13px system-ui, sans-serif'; ctx.lineJoin = 'round'; ctx.textAlign = 'center';
   const used = new Set(projects.map(n => n.region));
   for (const [name, [lx, ly]] of Object.entries(LOBES)) if (used.has(name)) {
     const [x, y] = S(cx + lx * A, cy + ly * B - A * .2); ctx.fillStyle = 'rgba(163,154,146,.55)'; ctx.fillText(name, x, y); }
@@ -250,7 +251,7 @@ function draw(t) {
     const lx = flip ? x - rs - 6 - w : x + rs + 6, box = [lx - 2, y - 9, lx + w + 2, y + 9];
     if (!must && taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
     taken.push(box);
-    ctx.strokeStyle = '#0f0e11'; ctx.lineWidth = 4; ctx.strokeText(n.label, lx, y + 4);
+    ctx.strokeStyle = '#18161e'; ctx.lineWidth = 4; ctx.strokeText(n.label, lx, y + 4);
     ctx.fillStyle = n === focus ? '#fff' : n.parent ? '#b7ada5' : n.kind === 'group' ? '#b5aab8' : '#efe9e1';
     ctx.fillText(n.label, lx, y + 4);
   }

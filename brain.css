@@ -1,0 +1,19 @@
+/* the brain page, laid over its own layout */
+.brain{font-family:system-ui,"Segoe UI",sans-serif}
+.brain .band>div h1{font-size:clamp(2.4rem,4.8vw,4rem)}
+.brain footer{margin-top:0}
+.brain .figs{margin:0;border:0;gap:4px 28px}
+.brain .figs b{display:block;font:700 2.4rem/1 var(--head);color:var(--sig)}
+.brain .figs span{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+/* the scan itself stays dark in both colour modes */
+.brain .stage{color-scheme:dark;--ink:#ece9f4;--mute:#a29db0;--line:#35313f;--sig:#ef7b45;background:#18161e;color:var(--ink);border-top:1px solid var(--strong);border-bottom:1px solid var(--strong);margin-top:18px}
+.brain .zoom button,.brain .tolist{border-radius:0;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:#18161e;color:#ece9f4;border-color:#635d73}
+.brain .listhead .tolist{background:var(--bg);color:var(--ink);border-color:var(--strong)}
+.brain .legend{background:rgba(24,22,30,.88);border-radius:0;font:11px var(--mono);text-transform:uppercase}
+.brain .ramp{border-radius:0;background:linear-gradient(90deg,#e9bd74,#ef7b45,#8a5fd0,#4a4458)}
+.brain .card{border-radius:0;background:rgba(33,31,41,.96);border-color:#635d73}
+.brain .card h2,.brain .listhead h2,.brain .lobes h3{font-family:var(--head);text-transform:uppercase}
+.brain .lobes h3{font-size:1.4rem}
+.brain .lobes li:hover,.brain .lobes li.on{color:var(--sig)}
+.brain .lobes .dot{border-radius:0}
+.brain .bar-top{display:block;padding:0}

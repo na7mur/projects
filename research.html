@@ -5,26 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Research notes · Red CodeK projects</title>
 <meta name="description" content="Things I found out while building Realm and my other projects: antivirus false alarms, code signing, file locks, process trees and cheap storage.">
-<style>
-:root{color-scheme:dark;--bg:#0f0e11;--ink:#efe9e1;--mute:#a39a92;--line:#2c2730;--warm:#ff6a2b;--gold:#ffcf3f}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;padding:32px max(5vw,16px)}
-main{width:min(760px,100%);margin:auto}
-h1{font:600 clamp(32px,5vw,50px)/1.1 "Space Grotesk",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.02em}
-h2{font:600 26px/1.25 "Space Grotesk",Inter,sans-serif;margin:56px 0 6px;scroll-margin-top:20px}
-h3{font-size:17px;margin:24px 0 4px}
-p,li{color:#ddd6ce}.mute,.date{color:var(--mute)}.date{font-size:14px;margin:0 0 14px}
-a{color:var(--gold)}
-nav ol{padding-left:22px}nav li{margin:4px 0}
-table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
-.take{border-left:3px solid var(--warm);padding:4px 0 4px 16px;margin:18px 0}
-footer{color:var(--mute);font-size:14px;margin-top:64px;border-top:1px solid var(--line);padding-top:18px}
-</style>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
-<body>
+<body class="doc research">
+<header class="bar-top"><div><a class="name" href="index.html">Red CodeK</a><a class="out" href="https://nazmur.pages.dev/">nazmur.pages.dev</a><button type="button" class="mode">dark</button><nav class="tabs" aria-label="Pages"><a href="index.html">Overview</a><a href="progress.html">Progress</a><a href="brain.html">Brain</a><a href="issues.html">Issues</a><a href="research.html" aria-current="page">Research</a><a href="credits.html">Credits</a></nav></div></header>
+
 <main>
-<p><a href="index.html">← All pages</a></p>
 <h1>Research notes</h1>
 <p class="mute">Building Realm and the side projects around it meant running into a lot of questions I couldn't find one clean answer to. These are the answers I ended up with. Each one was checked against the sources linked, but things like prices and sign-up rules change, so check the date on each note.</p>
 

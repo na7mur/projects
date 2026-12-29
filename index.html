@@ -5,59 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Red CodeK projects</title>
 <meta name="description" content="Red CodeK's projects: a progress board, a moving brain map of every project, and known issues.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0f0e11;--ink:#efe9e1;--mute:#a39a92;--line:#2c2730;--warm:#ff6a2b;--gold:#ffcf3f}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:32px max(5vw,16px)}
-main{width:min(980px,100%)}
-h1{font:600 clamp(34px,5vw,56px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
-p{color:var(--mute);margin:0 0 32px;max-width:56ch}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
-a.card{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px;background:#16141a;transition:border-color .15s}
-a.card:hover,a.card:focus-visible{border-color:var(--warm);outline:none}
-.card svg{display:block;width:100%;height:120px;margin-bottom:18px}
-.card h2{font:600 22px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
-.card span{color:var(--mute);font-size:15px}
-footer{color:var(--mute);font-size:13px;margin-top:28px}
-</style>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
-<body>
+<body class="home">
+<header class="bar-top"><div><a class="name" href="index.html">Red CodeK</a><a class="out" href="https://nazmur.pages.dev/">nazmur.pages.dev</a><button type="button" class="mode">dark</button><nav class="tabs" aria-label="Pages"><a href="index.html" aria-current="page">Overview</a><a href="progress.html">Progress</a><a href="brain.html">Brain</a><a href="issues.html">Issues</a><a href="research.html">Research</a><a href="credits.html">Credits</a></nav></div></header>
+
 <main>
- <h1>Red CodeK projects</h1>
- <p>What I'm building, how far along each piece is, what still needs fixing, what I learned on the way, and who I owe thanks to.</p>
- <div class="cards">
-  <a class="card" href="brain.html">
-   <svg viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="60" rx="130" ry="52" fill="#2d2830" stroke="#5d5262"/>
-    <g stroke="rgba(255,140,80,.45)" fill="none"><path d="M70 45 Q120 20 160 62"/><path d="M160 62 Q205 90 240 70"/><path d="M160 62 Q150 95 110 88"/></g>
-    <circle cx="70" cy="45" r="13" fill="#ffcf3f"/><circle cx="160" cy="62" r="6" fill="none" stroke="#efe9e1" stroke-width="2"/>
-    <circle cx="240" cy="70" r="8" fill="#ff6a2b"/><circle cx="110" cy="88" r="7" fill="#b8401c"/><circle cx="205" cy="35" r="5" fill="#ffcf3f"/></svg>
-   <h2>Projects brain</h2><span>Every project as a neuron, sized by how much is in it and lit by how recently it changed. Drag, zoom and explore.</span></a>
-  <a class="card" href="progress.html">
-   <svg viewBox="0 0 300 120" aria-hidden="true"><g font-family="Inter,sans-serif">
-    <rect x="10" y="16" width="280" height="14" rx="7" fill="#2c2730"/><rect x="10" y="16" width="230" height="14" rx="7" fill="#ffcf3f"/>
-    <rect x="10" y="53" width="280" height="14" rx="7" fill="#2c2730"/><rect x="10" y="53" width="160" height="14" rx="7" fill="#ff6a2b"/>
-    <rect x="10" y="90" width="280" height="14" rx="7" fill="#2c2730"/><rect x="10" y="90" width="95" height="14" rx="7" fill="#b8401c"/></g></svg>
-   <h2>Progress board</h2><span>Each big project's milestones, what's done, what's next, and how many tests pass.</span></a>
-  <a class="card" href="issues.html">
-   <svg viewBox="0 0 300 120" aria-hidden="true"><g>
-    <circle cx="28" cy="24" r="8" fill="#ff6a2b"/><rect x="48" y="18" width="220" height="12" rx="6" fill="#2c2730"/>
-    <circle cx="28" cy="60" r="8" fill="#ffcf3f"/><rect x="48" y="54" width="170" height="12" rx="6" fill="#2c2730"/>
-    <circle cx="28" cy="96" r="8" fill="#8fd18f"/><rect x="48" y="90" width="120" height="12" rx="6" fill="#2c2730"/></g></svg>
-   <h2>Known issues</h2><span>What's open, what's being watched and what was just fixed, and where each project stands.</span></a>
-  <a class="card" href="research.html">
-   <svg viewBox="0 0 300 120" aria-hidden="true"><g fill="none" stroke-width="3"><circle cx="120" cy="54" r="34" stroke="#ffcf3f"/>
-    <path d="M145 80 L190 108" stroke="#ff6a2b" stroke-linecap="round" stroke-width="8"/></g>
-    <g fill="#2c2730"><rect x="210" y="22" width="70" height="10" rx="5"/><rect x="210" y="46" width="55" height="10" rx="5"/><rect x="210" y="70" width="64" height="10" rx="5"/></g></svg>
-   <h2>Research notes</h2><span>What I found out along the way: antivirus false alarms, code signing, file locks, cheap storage and game frame drops.</span></a>
-  <a class="card" href="credits.html">
-   <svg viewBox="0 0 300 120" aria-hidden="true"><path d="M150 104 C70 60 80 14 124 18 C140 20 148 32 150 40 C152 32 160 20 176 18 C220 14 230 60 150 104Z" fill="#ff6a2b"/>
-    <circle cx="60" cy="30" r="5" fill="#ffcf3f"/><circle cx="246" cy="40" r="6" fill="#ffcf3f"/><circle cx="232" cy="96" r="4" fill="#ffcf3f"/></svg>
-   <h2>Credits and thanks</h2><span>The people, apps and open-source projects that inspired this work or that it's built on.</span></a>
+ <div class="hero">
+  <div>
+   <p class="kicker"><b>●</b> project pages</p>
+   <h1>Red CodeK projects</h1>
+   <p class="lead">What I'm building, how far along each piece is, what still needs fixing, what I learned on the way, and who I owe thanks to.</p>
+  </div>
+  <canvas class="figure" role="img" aria-label="A winged figure under a halo, made of typed characters."></canvas>
  </div>
+ <ul class="index">
+  <li><a href="progress.html"><i>01 //</i><h2>Progress board</h2><p>Each big project's milestones, what's done and what's next.</p><em><b data-from="progress.html"></b>milestones done</em></a></li>
+  <li><a href="brain.html"><i>02 //</i><h2>Projects brain</h2><p>Every project as a neuron, sized by how much is in it and lit by how recently it changed.</p><em><b data-from="brain.html"></b>projects mapped</em></a></li>
+  <li><a href="issues.html"><i>03 //</i><h2>Known issues</h2><p>What's open, what's being watched and what was just fixed.</p><em><b data-from="issues.html"></b>open or blocked</em></a></li>
+  <li><a href="research.html"><i>04 //</i><h2>Research notes</h2><p>Antivirus false alarms, code signing, file locks, cheap storage and stopping downloads cleanly.</p><em><b data-from="research.html"></b>notes</em></a></li>
+  <li><a href="credits.html"><i>05 //</i><h2>Credits and thanks</h2><p>The people, apps and open-source projects this work is built on.</p><em></em></a></li>
+ </ul>
  <footer>Made with Claude. Generated from file names, sizes and dates; no private files are published here.</footer>
 </main>
 </body>
