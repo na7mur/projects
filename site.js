@@ -11,6 +11,12 @@
   });
   name();
 
+  // links to the main site carry the colour choice with them
+  function carry() {
+    doc.querySelectorAll('a[href^="https://nazmur.pages.dev"]').forEach(function (l) { var u = new URL(l.href); u.searchParams.set('theme', root.dataset.theme); l.href = u.href; });
+  }
+  addEventListener('themechange', carry); carry();
+
   // figures read from the other pages, so they follow each refresh
   doc.querySelectorAll('[data-from]').forEach(function (el) {
     fetch(el.dataset.from).then(function (r) { return r.text(); }).then(function (t) {
