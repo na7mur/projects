@@ -1,13 +1,13 @@
 /* the projects brain: a globe console like the Lorite one */
-.brain main{padding-top:24px}
+.brain main{padding-top:48px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
 .head .kicker{margin-bottom:8px}
 .head h1{margin:0 0 14px;max-width:none}
 .controls{display:flex;gap:6px;margin-bottom:14px}
-.brain button,.brain input{border:1px solid var(--strong);border-radius:0;background:var(--bg);color:var(--ink);font:700 12px var(--mono);letter-spacing:.06em}
-.brain button{min-height:40px;min-width:44px;padding:0 14px;text-transform:uppercase;cursor:pointer}
-.brain button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.brain button:hover{background:var(--sig);border-color:var(--sig);color:var(--sigink)}
+.brain :where(main) button,.brain input{border:1px solid var(--strong);border-radius:0;background:var(--bg);color:var(--ink);font:700 12px var(--mono);letter-spacing:.06em}
+.brain :where(main) button{min-height:40px;min-width:44px;padding:0 14px;text-transform:uppercase;cursor:pointer}
+.brain :where(main) button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.brain :where(main) button:hover{background:var(--sig);border-color:var(--sig);color:var(--sigink)}
 .console{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:6px;padding:6px;border:1px solid var(--frame);background:var(--scan),var(--surface)}
 .stage{position:relative;height:clamp(460px,calc(100vh - 290px),820px);border:1px solid var(--frame);background:var(--bg);overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
