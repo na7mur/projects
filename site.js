@@ -25,6 +25,36 @@
   });
   paint();
 
+  // the page title types itself in, as the main site's headlines do; again every few seconds, and on hover
+  var h1 = doc.querySelector('h1'), words = h1 && h1.textContent, timer = 0, busy = false;
+  var glyphs = 'EFLPSTZ0123456789$?';
+  function settle() { clearTimeout(timer); if (busy) h1.textContent = words; busy = false; }
+  function decode() {
+    if (!h1 || busy || !moving() || doc.hidden) return;
+    busy = true; h1.setAttribute('aria-label', words); h1.textContent = '';
+    var all = [];
+    words.split(/(\s+)/).forEach(function (part) {
+      if (!/\S/.test(part)) { h1.append(part); return; }
+      var w = doc.createElement('span'); w.className = 'gw'; w.setAttribute('aria-hidden', 'true'); h1.append(w);
+      Array.from(part).forEach(function (ch) { var s = doc.createElement('span'); s.className = 'g'; s.textContent = ch; w.append(s); all.push([s, ch]); });
+    });
+    all.map(function (g) { return g[0].getBoundingClientRect().width; }).forEach(function (w, i) { all[i][0].style.width = w + 'px'; });
+    var start = performance.now(), length = 900;
+    (function tick() {
+      var t = (performance.now() - start) / length;
+      all.forEach(function (g, i) {
+        var done = t >= 0.25 + 0.75 * i / all.length;
+        g[0].textContent = done ? g[1] : glyphs[Math.random() * glyphs.length | 0];
+        g[0].className = done ? 'g' : 'g s';
+      });
+      if (t < 1) timer = setTimeout(tick, 45); else settle();
+    })();
+  }
+  if (h1) {
+    decode(); setInterval(decode, 6000); h1.addEventListener('pointerenter', decode);
+    addEventListener('motionchange', function () { if (moving()) decode(); else settle(); });
+  }
+
   // links to the main site carry both choices with them
   function carry() {
     doc.querySelectorAll('a[href^="https://nazmur.pages.dev"]').forEach(function (l) { var u = new URL(l.href); u.searchParams.set('theme', root.dataset.theme); u.hash = 'm=' + (moving() ? 'on' : 'off'); l.href = u.href; });
