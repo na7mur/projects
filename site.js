@@ -1,4 +1,4 @@
-// The dark/paper switch, and on the overview: the typed logo and the live figures.
+// The dark/paper and Motion switches, and on the overview: the typed logo and the live figures.
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement;
@@ -11,11 +11,25 @@
   });
   name();
 
-  // links to the main site carry the colour choice with them
+  // the Motion switch, beside the colour one on every page
+  var motion = doc.createElement('div'), sw = doc.createElement('button'), label = doc.createElement('span');
+  motion.className = 'motion'; label.id = 'motion-l'; label.textContent = 'Motion';
+  sw.type = 'button'; sw.className = 'switch'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-labelledby', 'motion-l');
+  sw.append(doc.createElement('i')); motion.append(sw, label); btn.before(motion);
+  function moving() { return root.dataset.motion !== 'off'; }
+  function paint() { sw.setAttribute('aria-checked', moving() ? 'true' : 'false'); }
+  sw.addEventListener('click', function () {
+    root.dataset.motion = moving() ? 'off' : 'on';
+    try { localStorage.setItem('motion', root.dataset.motion); } catch (e) {}
+    paint(); dispatchEvent(new Event('motionchange'));
+  });
+  paint();
+
+  // links to the main site carry both choices with them
   function carry() {
-    doc.querySelectorAll('a[href^="https://nazmur.pages.dev"]').forEach(function (l) { var u = new URL(l.href); u.searchParams.set('theme', root.dataset.theme); l.href = u.href; });
+    doc.querySelectorAll('a[href^="https://nazmur.pages.dev"]').forEach(function (l) { var u = new URL(l.href); u.searchParams.set('theme', root.dataset.theme); u.hash = 'm=' + (moving() ? 'on' : 'off'); l.href = u.href; });
   }
-  addEventListener('themechange', carry); carry();
+  addEventListener('themechange', carry); addEventListener('motionchange', carry); carry();
 
   // figures read from the other pages, so they follow each refresh
   doc.querySelectorAll('[data-from]').forEach(function (el) {
@@ -43,9 +57,9 @@
   }
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); setInterval(read, 15000); read();
 
-  // the logo in typed characters under a floating halo; some letters come loose and fall
+  // the logo in typed characters under a halo that floats while Motion is on; some letters come loose and fall
   var cv = doc.querySelector('.figure'); if (!cv) return;
-  var g = cv.getContext('2d'), logo, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var g = cv.getContext('2d'), logo, still = !moving();
   var small = doc.createElement('canvas'), sg = small.getContext('2d', { willReadFrequently: true });
   var seed = function (a) { return function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; };
   var r = seed(3), noise = [], loose = [];
@@ -94,5 +108,6 @@
     logo = new Path2D(m[1]); new ResizeObserver(size).observe(cv); size();
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; go(); }).observe(cv);
     doc.addEventListener('visibilitychange', go); addEventListener('themechange', function () { draw(performance.now()); });
+    addEventListener('motionchange', function () { still = !moving(); draw(performance.now()); go(); });
   }).catch(function () {});
 })();

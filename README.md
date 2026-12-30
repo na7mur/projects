@@ -12,6 +12,6 @@ What I'm building, how far along it is, and what still needs fixing.
 | [Research notes](https://na7mur.github.io/projects/research.html) | What I learned building these |
 | [Credits and thanks](https://na7mur.github.io/projects/credits.html) | The people and projects behind them |
 
-By [nazmur](https://nazmur.pages.dev/). Also: [Lorite](https://nazmur.pages.dev/sadstar/), [Realm](https://nazmur.pages.dev/realm/), [Spine](https://nazmur.pages.dev/spine/).
+By [nazmur](https://nazmur.pages.dev/). Also: [Lorite](https://nazmur.pages.dev/lorite/), [Realm](https://nazmur.pages.dev/realm/), [Spine](https://nazmur.pages.dev/spine/).
 
 The progress, brain and issues pages are built from a small workspace map that reads file names, sizes and dates, and are pushed by hand. Private projects, folder names and paths are left out.

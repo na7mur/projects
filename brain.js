@@ -32,7 +32,7 @@
   }
 
   var cv = $('cv'), g = cv.getContext('2d'), W = 0, H = 0, col = {};
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var still = document.documentElement.dataset.motion === 'off';
   var yaw = 0.4, pitch = 0.22, zoom = 1, spin = !still, showLines = true, sel = null, hover = null, only = null, query = '';
   function colours() { var s = getComputedStyle(doc.documentElement); ['--bg', '--ink', '--mute', '--rule', '--strong', '--sig', '--violet', '--ice', '--rose', '--sand'].forEach(function (n) { col[n] = s.getPropertyValue(n).trim(); }); }
   var shown = function (n) { return (only === null || n.band === only) && (!query || (n.label + ' ' + n.desc).toLowerCase().indexOf(query) >= 0); };
@@ -162,6 +162,7 @@
   $('zfit').addEventListener('click', function () { zoom = 1; yaw = 0.4; pitch = 0.22; pick(null); });
   $('spin').setAttribute('aria-pressed', spin);
   $('spin').addEventListener('click', function () { spin = !spin; this.setAttribute('aria-pressed', spin); });
+  addEventListener('motionchange', function () { spin = document.documentElement.dataset.motion !== 'off'; $('spin').setAttribute('aria-pressed', spin); });
   $('lines').addEventListener('click', function () { showLines = !showLines; this.setAttribute('aria-pressed', showLines); draw(); });
   $('find').addEventListener('input', function () { query = this.value.trim().toLowerCase(); list(); draw(); });
   addEventListener('themechange', function () { colours(); chips(); list(); draw(); });
